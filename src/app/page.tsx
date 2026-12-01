@@ -1,5 +1,6 @@
 import {
   HeroSection,
+  MeetTheTeamSection,
   ServicesShowcaseSection,
   CoreCapabilitiesSection,
   HomePortfolioSection,
@@ -13,6 +14,7 @@ export default function Home() {
   return (
     <>
       <HeroSection />
+      <MeetTheTeamSection />
       <ServicesShowcaseSection />
       <CoreCapabilitiesSection />
       <HomePortfolioSection />
