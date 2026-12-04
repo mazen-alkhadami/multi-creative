@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X, ArrowUpRight, BookOpen, Briefcase, FileText, HelpCircle, Layers } from "lucide-react";
 import { servicesData } from "@/data/servicesData";
-import { portfolioData } from "@/data/portfolioData";
+import { getPublicProjects, ExtendedPortfolioItem } from "@/lib/data/projects";
 import { blogPosts } from "@/data/blogData";
 import { faqData } from "@/data/faqData";
 import { useLanguage } from "@/hooks";
@@ -19,7 +19,23 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const router = useRouter();
   const { lang } = useLanguage();
   const [query, setQuery] = useState("");
+  const [publishedProjects, setPublishedProjects] = useState<ExtendedPortfolioItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    getPublicProjects()
+      .then((list) => {
+        if (active) setPublishedProjects(list);
+      })
+      .catch(() => {
+        if (active) setPublishedProjects([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   // Focus input and lock scroll upon open
   useEffect(() => {
@@ -76,8 +92,8 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       }
     });
 
-    // Search Portfolio
-    portfolioData.forEach((p) => {
+    // Search Published Portfolio Projects
+    publishedProjects.forEach((p) => {
       if (
         p.title.ar.toLowerCase().includes(trimmed) ||
         p.title.en.toLowerCase().includes(trimmed) ||
@@ -136,7 +152,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     });
 
     return results.slice(0, 10);
-  }, [query, lang]);
+  }, [query, lang, publishedProjects]);
 
   if (!isOpen) return null;
 

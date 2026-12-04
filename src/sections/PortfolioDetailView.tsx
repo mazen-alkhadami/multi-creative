@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ImageSlider } from "@/components/ui/ImageSlider";
 import { LightboxItem } from "@/components/ui/Lightbox";
-import { portfolioData, PortfolioItem } from "@/data/portfolioData";
+import { PortfolioItem } from "@/data/portfolioData";
 import { ExtendedPortfolioItem } from "@/lib/data/projects";
 import { useLanguage } from "@/hooks";
 import {
@@ -28,25 +28,27 @@ export interface PortfolioDetailViewProps {
 }
 
 export function PortfolioDetailView({
-  slug,
   project,
-  prevItem: propPrev,
-  nextItem: propNext,
+  prevItem = null,
+  nextItem = null,
   isPreviewModal = false,
 }: PortfolioDetailViewProps) {
   const { lang } = useLanguage();
 
-  const currentIndex = slug ? portfolioData.findIndex((item) => item.slug === slug) : -1;
-  const item: ExtendedPortfolioItem = (project as ExtendedPortfolioItem) || (currentIndex !== -1 ? (portfolioData[currentIndex] as ExtendedPortfolioItem) : (portfolioData[0] as ExtendedPortfolioItem));
+  if (!project) {
+    return null;
+  }
 
-  const prevItem = propPrev !== undefined ? propPrev : currentIndex > 0 ? portfolioData[currentIndex - 1] : null;
-  const nextItem = propNext !== undefined ? propNext : currentIndex !== -1 && currentIndex < portfolioData.length - 1 ? portfolioData[currentIndex + 1] : null;
+  const item: ExtendedPortfolioItem = project as ExtendedPortfolioItem;
 
   // Transform gallery for ImageSlider with built-in Lightbox
   const sliderItems: LightboxItem[] = item.gallery.map((img, i) => ({
     image: img,
     title: `${item.title[lang]} — ${lang === "ar" ? "معاينة" : "Visual"} ${i + 1}`,
-    desc: `${item.categoryName[lang]} • ${lang === "ar" ? "عمل تجريبي" : "Concept Project"}`,
+    desc:
+      item.isConcept === true
+        ? `${item.categoryName[lang]} • ${lang === "ar" ? "عمل تجريبي" : "Concept Project"}`
+        : `${item.categoryName[lang]} • ${item.year}`,
     tag: item.number,
   }));
 
@@ -85,9 +87,11 @@ export function PortfolioDetailView({
             <span className="text-xs font-medium text-[var(--text-muted)]">
               {item.year}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">
-              {lang === "ar" ? "عمل تجريبي (Concept Project)" : "Concept Project"}
-            </span>
+            {item.isConcept === true && (
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">
+                {lang === "ar" ? "عمل تجريبي (Concept Project)" : "Concept Project"}
+              </span>
+            )}
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--text-primary)] tracking-tight leading-tight mb-6">
@@ -187,9 +191,15 @@ export function PortfolioDetailView({
                 <span className="text-xs text-[var(--text-muted)] block mb-1">
                   {lang === "ar" ? "الحالة" : "Status"}
                 </span>
-                <span className="text-xs font-semibold text-amber-400">
-                  {lang === "ar" ? "عمل تجريبي (Concept Project)" : "Concept Project"}
-                </span>
+                {item.isConcept === true ? (
+                  <span className="text-xs font-semibold text-amber-400">
+                    {lang === "ar" ? "عمل تجريبي (Concept Project)" : "Concept Project"}
+                  </span>
+                ) : (
+                  <span className="text-xs font-semibold text-[#C6A66B]">
+                    {lang === "ar" ? "مشروع فعلي منجز" : "Production Project"}
+                  </span>
+                )}
               </div>
 
               <div>

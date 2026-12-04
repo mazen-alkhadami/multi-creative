@@ -1,11 +1,11 @@
 import { MetadataRoute } from "next";
 import { servicesData } from "@/data/servicesData";
-import { portfolioData } from "@/data/portfolioData";
+import { getPublicProjects } from "@/lib/data/projects";
 import { blogPosts } from "@/data/blogData";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://multicreatives.com";
   const currentDate = new Date().toISOString();
 
@@ -93,8 +93,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  // Dynamic Portfolio Case Studies (6 items)
-  const portfolioRoutes: MetadataRoute.Sitemap = portfolioData.map((p) => ({
+  // Dynamic Portfolio Case Studies (published only)
+  const publishedProjects = await getPublicProjects();
+  const portfolioRoutes: MetadataRoute.Sitemap = publishedProjects.map((p) => ({
     url: `${baseUrl}/portfolio/${p.slug}`,
     lastModified: currentDate,
     changeFrequency: "monthly",

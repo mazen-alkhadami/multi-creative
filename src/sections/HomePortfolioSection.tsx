@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Container, Badge } from "@/components/ui";
-import { portfolioData } from "@/data/portfolioData";
 import { getPublicProjects, ExtendedPortfolioItem } from "@/lib/data/projects";
 import { useLanguage } from "@/hooks";
 import { ArrowUpRight, ArrowRight, ArrowLeft } from "lucide-react";
@@ -12,20 +11,25 @@ import { cn } from "@/lib/utils";
 
 export function HomePortfolioSection() {
   const { lang } = useLanguage();
-  const [items, setItems] = useState<ExtendedPortfolioItem[]>(
-    portfolioData.slice(0, 3) as ExtendedPortfolioItem[]
-  );
+  const [items, setItems] = useState<ExtendedPortfolioItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
     async function load() {
       try {
         const live = await getPublicProjects();
-        if (isMounted && live && live.length > 0) {
+        if (isMounted) {
           setItems(live.slice(0, 3));
         }
       } catch {
-        // Fallback remains portfolioData
+        if (isMounted) {
+          setItems([]);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
     load();
@@ -33,6 +37,10 @@ export function HomePortfolioSection() {
       isMounted = false;
     };
   }, []);
+
+  if (!loading && items.length === 0) {
+    return null;
+  }
 
   return (
     <section className="py-20 md:py-28 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
@@ -74,7 +82,7 @@ export function HomePortfolioSection() {
                     <span className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md text-[10px] font-mono text-[#C6A66B] border border-[#C6A66B]/30 font-bold">
                       {item.number}
                     </span>
-                    {item.isConcept !== false && (
+                    {item.isConcept === true && (
                       <span className="px-2 py-0.5 rounded bg-amber-500/20 backdrop-blur-md text-[10px] font-bold text-amber-300 border border-amber-500/30">
                         {lang === "ar" ? "عمل تجريبي (Concept)" : "Concept"}
                       </span>

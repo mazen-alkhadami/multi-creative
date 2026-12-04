@@ -1,17 +1,12 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { portfolioData } from "@/data/portfolioData";
-import { getPublicProjectBySlug } from "@/lib/data/projects";
+import { getPublicProjectBySlug, getPublicProjects } from "@/lib/data/projects";
 import { PortfolioDetailView } from "@/sections/PortfolioDetailView";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
-}
-
-export function generateStaticParams() {
-  return portfolioData.map((item) => ({
-    slug: item.slug,
-  }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -37,11 +32,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PortfolioDetailPage({ params }: Props) {
   const { slug } = await params;
-  const item = await getPublicProjectBySlug(slug);
+  const [item, publishedProjects] = await Promise.all([
+    getPublicProjectBySlug(slug),
+    getPublicProjects(),
+  ]);
 
   if (!item) {
     notFound();
   }
 
-  return <PortfolioDetailView slug={slug} project={item} />;
+  const currentIndex = publishedProjects.findIndex((p) => p.slug === slug);
+  const prevItem = currentIndex > 0 ? publishedProjects[currentIndex - 1] : null;
+  const nextItem =
+    currentIndex !== -1 && currentIndex < publishedProjects.length - 1
+      ? publishedProjects[currentIndex + 1]
+      : null;
+
+  return (
+    <PortfolioDetailView
+      slug={slug}
+      project={item}
+      prevItem={prevItem}
+      nextItem={nextItem}
+    />
+  );
 }

@@ -1,5 +1,5 @@
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
-import { portfolioData, PortfolioItem } from "@/data/portfolioData";
+import { PortfolioItem } from "@/data/portfolioData";
 
 export interface DbProject {
   id: string;
@@ -95,8 +95,8 @@ export function transformDbProjectToItem(
     title: { ar: db.title_ar, en: db.title_en },
     category: categorySlug,
     categoryName: { ar: categoryTitleAr, en: categoryTitleEn },
-    status: db.is_concept ? "concept" : "real",
-    isConcept: db.is_concept ?? true,
+    status: db.is_concept === true ? "concept" : "real",
+    isConcept: db.is_concept === true,
     year: db.year || "2026",
     coverImage: effectiveCover,
     gallery: finalGallery,
@@ -114,13 +114,13 @@ export function transformDbProjectToItem(
 
 /**
  * Fetches all published projects for public display.
- * Falls back to local baseline portfolioData if offline or empty.
+ * Strictly relies on Supabase as the source of truth; returns [] if offline or none published.
  */
 export async function getPublicProjects(): Promise<ExtendedPortfolioItem[]> {
   try {
     const supabase = createBrowserClient();
 
-    // Query published projects
+    // Query published projects only
     const { data: projects, error } = await supabase
       .from("projects")
       .select(`
@@ -160,12 +160,12 @@ export async function getPublicProjects(): Promise<ExtendedPortfolioItem[]> {
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.warn("[getPublicProjects] Supabase query failed, using baseline data:", error.message);
-      return portfolioData;
+      console.warn("[getPublicProjects] Supabase query failed:", error.message);
+      return [];
     }
 
     if (!projects || projects.length === 0) {
-      return portfolioData;
+      return [];
     }
 
     // Map joined project_services
@@ -193,13 +193,14 @@ export async function getPublicProjects(): Promise<ExtendedPortfolioItem[]> {
 
     return mapped;
   } catch (err) {
-    console.warn("[getPublicProjects] Exception encountered, fallback to portfolioData:", err);
-    return portfolioData;
+    console.warn("[getPublicProjects] Exception encountered:", err);
+    return [];
   }
 }
 
 /**
  * Fetches a single published project by its unique slug.
+ * Never falls back to local portfolioData so draft/hidden projects cannot leak.
  */
 export async function getPublicProjectBySlug(
   slug: string
@@ -245,22 +246,15 @@ export async function getPublicProjectBySlug(
         )
       `)
       .eq("slug", slug)
+      .eq("status", "published")
       .maybeSingle();
 
     if (error) {
       console.warn(`[getPublicProjectBySlug] Supabase query error for slug "${slug}":`, error.message);
-      const fallback = portfolioData.find((p) => p.slug === slug);
-      return fallback || null;
+      return null;
     }
 
-    if (!project) {
-      // Check baseline portfolioData
-      const fallback = portfolioData.find((p) => p.slug === slug);
-      return fallback || null;
-    }
-
-    // If project is not published (draft or hidden), hide from visitors
-    if (project.status !== "published") {
+    if (!project || project.status !== "published") {
       return null;
     }
 
@@ -286,7 +280,6 @@ export async function getPublicProjectBySlug(
     return transformDbProjectToItem(dbWithServices);
   } catch (err) {
     console.warn(`[getPublicProjectBySlug] Exception for "${slug}":`, err);
-    const fallback = portfolioData.find((p) => p.slug === slug);
-    return fallback || null;
+    return null;
   }
 }

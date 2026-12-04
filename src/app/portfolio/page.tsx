@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Lightbox, LightboxItem } from "@/components/ui/Lightbox";
-import { portfolioData, PORTFOLIO_CATEGORIES } from "@/data/portfolioData";
+import { PORTFOLIO_CATEGORIES } from "@/data/portfolioData";
 import { getPublicProjects, ExtendedPortfolioItem } from "@/lib/data/projects";
 import { useLanguage } from "@/hooks";
 import { ArrowUpRight, Maximize2 } from "lucide-react";
@@ -15,24 +15,36 @@ import { cn } from "@/lib/utils";
 
 export default function PortfolioPage() {
   const { lang } = useLanguage();
-  const [projects, setProjects] = useState<ExtendedPortfolioItem[]>(portfolioData);
+  const [projects, setProjects] = useState<ExtendedPortfolioItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentLightboxIndex, setCurrentLightboxIndex] = useState(0);
 
   // Fetch live published projects from Supabase
   useEffect(() => {
+    let isMounted = true;
     async function loadProjects() {
       try {
         const liveProjects = await getPublicProjects();
-        if (liveProjects && liveProjects.length > 0) {
+        if (isMounted) {
           setProjects(liveProjects);
         }
       } catch (err) {
         console.warn("[PortfolioPage] Error loading public projects:", err);
+        if (isMounted) {
+          setProjects([]);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
     loadProjects();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Filter items matching selected service / category
@@ -90,7 +102,10 @@ export default function PortfolioPage() {
     return filteredItems.map((item) => ({
       image: item.coverImage,
       title: item.title[lang],
-      desc: `${item.categoryName[lang]} • ${lang === "ar" ? "عمل تجريبي (Concept Project)" : "Concept Project"}`,
+      desc:
+        item.isConcept === true
+          ? `${item.categoryName[lang]} • ${lang === "ar" ? "عمل تجريبي (Concept Project)" : "Concept Project"}`
+          : `${item.categoryName[lang]} • ${item.year}`,
       tag: item.number,
     }));
   }, [filteredItems, lang]);
@@ -144,6 +159,31 @@ export default function PortfolioPage() {
         </div>
 
         {/* Projects Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-16">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden animate-pulse"
+              >
+                <div className="aspect-[16/10] bg-[var(--bg-surface-elevated)]" />
+                <div className="p-6 space-y-3">
+                  <div className="h-4 w-24 rounded bg-[var(--bg-surface-elevated)]" />
+                  <div className="h-6 w-3/4 rounded bg-[var(--bg-surface-elevated)]" />
+                  <div className="h-4 w-full rounded bg-[var(--bg-surface-elevated)]" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="p-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-center mb-16">
+            <p className="text-sm sm:text-base text-[var(--text-secondary)]">
+              {lang === "ar"
+                ? "لا توجد مشاريع منشورة في هذا التصنيف حالياً."
+                : "No published projects are currently available in this category."}
+            </p>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-16">
           {filteredItems.map((item, index) => (
             <article
@@ -167,9 +207,11 @@ export default function PortfolioPage() {
                     <span className="px-2 py-0.5 rounded bg-black/75 backdrop-blur-md text-[10px] font-mono text-[#C6A66B] border border-[#C6A66B]/30 font-bold">
                       {item.number}
                     </span>
-                    <span className="px-2 py-0.5 rounded bg-amber-500/20 backdrop-blur-md text-[10px] font-bold text-amber-300 border border-amber-500/30">
-                      {lang === "ar" ? "عمل تجريبي (Concept)" : "Concept"}
-                    </span>
+                    {item.isConcept === true && (
+                      <span className="px-2 py-0.5 rounded bg-amber-500/20 backdrop-blur-md text-[10px] font-bold text-amber-300 border border-amber-500/30">
+                        {lang === "ar" ? "عمل تجريبي (Concept)" : "Concept"}
+                      </span>
+                    )}
                   </div>
 
                   {/* Quick Expand Button */}
@@ -244,6 +286,7 @@ export default function PortfolioPage() {
             </article>
           ))}
         </div>
+        )}
 
         {/* Bottom CTA Box */}
         <div className="p-8 sm:p-12 rounded-3xl bg-[var(--bg-surface)] border border-[#C6A66B]/30 text-center max-w-3xl mx-auto shadow-xl">
