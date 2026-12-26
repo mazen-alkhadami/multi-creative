@@ -620,7 +620,25 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
                     <select
                       required
                       value={primaryServiceId}
-                      onChange={(e) => setPrimaryServiceId(e.target.value)}
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        setPrimaryServiceId(nextId);
+                        const nextService = servicesList.find((s) => s.id === nextId);
+                        const nextIsSlider =
+                          nextService?.display_mode === "slider" ||
+                          (nextService
+                            ? [
+                                "graphic-design",
+                                "printing-services",
+                                "promotional-gifts",
+                                "visual-identity",
+                                "branding",
+                              ].includes(nextService.slug)
+                            : false);
+                        if (nextIsSlider) {
+                          setAdditionalServiceIds([]);
+                        }
+                      }}
                       className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#C6A66B]"
                     >
                       {servicesList.map((service) => (

@@ -122,53 +122,46 @@ export default function PortfolioPage() {
     };
   }, []);
 
-  // Filter items matching selected service / category
+  // Filter items strictly matching selected service / category
   const filteredItems = useMemo(() => {
     if (selectedCategory === "all") return projects;
 
+    const matchesCategory = (item: ExtendedPortfolioItem, slug: string) => {
+      if (item.category === slug) return true;
+      return Boolean(item.serviceSlugs?.includes(slug));
+    };
+
     return projects.filter((item) => {
-      // Primary category direct match
-      if (item.category === selectedCategory) return true;
-
-      // Match against linked service slugs (both primary & secondary)
-      if (item.serviceSlugs && item.serviceSlugs.includes(selectedCategory)) return true;
-
-      // Handle category slug aliases
-      if (
-        selectedCategory === "web-design" &&
-        (item.category === "website-design-development" ||
-          item.serviceSlugs?.includes("website-design-development"))
-      ) {
-        return true;
+      switch (selectedCategory) {
+        case "web-design":
+          return (
+            matchesCategory(item, "web-design") ||
+            matchesCategory(item, "website-design-development")
+          );
+        case "web-apps-software":
+          return (
+            matchesCategory(item, "web-apps-software") ||
+            matchesCategory(item, "web-applications-development") ||
+            matchesCategory(item, "software-systems-development")
+          );
+        case "branding-logos":
+          return (
+            matchesCategory(item, "branding-logos") ||
+            matchesCategory(item, "branding") ||
+            matchesCategory(item, "visual-identity")
+          );
+        case "graphic-design":
+          return matchesCategory(item, "graphic-design");
+        case "printing":
+          return (
+            matchesCategory(item, "printing") ||
+            matchesCategory(item, "printing-services")
+          );
+        case "promotional-gifts":
+          return matchesCategory(item, "promotional-gifts");
+        default:
+          return matchesCategory(item, selectedCategory);
       }
-
-      if (
-        selectedCategory === "web-apps-software" &&
-        (item.category === "web-applications-development" ||
-          item.category === "software-systems-development" ||
-          item.serviceSlugs?.includes("web-applications-development") ||
-          item.serviceSlugs?.includes("software-systems-development"))
-      ) {
-        return true;
-      }
-
-      if (
-        selectedCategory === "branding-logos" &&
-        (item.category === "branding-logos" ||
-          item.serviceSlugs?.includes("graphic-design"))
-      ) {
-        return true;
-      }
-
-      if (
-        selectedCategory === "printing" &&
-        (item.category === "printing-services" ||
-          item.serviceSlugs?.includes("printing-services"))
-      ) {
-        return true;
-      }
-
-      return false;
     });
   }, [projects, selectedCategory]);
 
