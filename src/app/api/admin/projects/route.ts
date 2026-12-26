@@ -171,9 +171,9 @@ export async function POST(request: NextRequest) {
       additional_service_ids,
     } = body || {};
 
-    if (!title_ar || !title_en || !summary_ar || !summary_en) {
+    if (!title_ar || typeof title_ar !== "string" || !title_ar.trim()) {
       return NextResponse.json(
-        { success: false, error: "عناوين المشروع والوصف المختصر إلزامية باللغتين / Titles and summaries are required in both languages" },
+        { success: false, error: "عنوان المشروع بالعربية إلزامي / Arabic project title is required" },
         { status: 400 }
       );
     }
@@ -185,25 +185,64 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Auto-clean slug
-    const cleanSlug = (slug || title_en)
+    const supabaseAdmin = createAdminClient();
+
+    // Check whether primary service uses Visual Slider mode
+    const { data: primaryServiceRow } = await supabaseAdmin
+      .from("services")
+      .select("slug, display_mode")
+      .eq("id", primary_service_id)
+      .maybeSingle();
+
+    const isSliderMode =
+      primaryServiceRow?.display_mode === "slider" ||
+      [
+        "graphic-design",
+        "printing-services",
+        "promotional-gifts",
+        "visual-identity",
+        "branding",
+      ].includes(primaryServiceRow?.slug || "");
+
+    const finalTitleAr = title_ar.trim();
+    const finalTitleEn =
+      typeof title_en === "string" && title_en.trim()
+        ? title_en.trim()
+        : isSliderMode
+        ? finalTitleAr
+        : "";
+    const finalSummaryAr =
+      typeof summary_ar === "string" ? summary_ar.trim() : "";
+    const finalSummaryEn =
+      typeof summary_en === "string" ? summary_en.trim() : "";
+
+    if (!isSliderMode && (!finalTitleEn || !finalSummaryAr || !finalSummaryEn)) {
+      return NextResponse.json(
+        { success: false, error: "عناوين المشروع والوصف المختصر إلزامية باللغتين / Titles and summaries are required in both languages" },
+        { status: 400 }
+      );
+    }
+
+    // Auto-clean slug with unique fallback when title/slug has no ASCII characters
+    const rawSlug = (typeof slug === "string" && slug.trim() ? slug : finalTitleEn)
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "");
-
-    const supabaseAdmin = createAdminClient();
+    const cleanSlug =
+      rawSlug ||
+      `design-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
     // 1. Insert into projects table
     const { data: project, error: insertError } = await supabaseAdmin
       .from("projects")
       .insert({
-        title_ar: title_ar.trim(),
-        title_en: title_en.trim(),
+        title_ar: finalTitleAr,
+        title_en: finalTitleEn,
         slug: cleanSlug,
         number: number ? String(number).padStart(2, "0") : "01",
-        summary_ar: summary_ar.trim(),
-        summary_en: summary_en.trim(),
+        summary_ar: finalSummaryAr,
+        summary_en: finalSummaryEn,
         description_ar: description_ar?.trim() || null,
         description_en: description_en?.trim() || null,
         challenge_ar: challenge_ar?.trim() || null,

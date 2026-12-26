@@ -296,6 +296,7 @@ export function ServicesShowcaseSection() {
                           href={`/services/${activeService.slug}`}
                           variant="primary"
                           size="sm"
+                          className="whitespace-nowrap"
                           icon={
                             <ArrowUpRight
                               className={cn(
@@ -312,6 +313,7 @@ export function ServicesShowcaseSection() {
                           href="/request-project"
                           variant="outline"
                           size="sm"
+                          className="whitespace-nowrap"
                         >
                           {t.nav.requestProject}
                         </Button>

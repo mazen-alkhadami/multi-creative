@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/hooks";
@@ -20,6 +21,10 @@ export interface LightboxProps {
   onIndexChange: (newIndex: number) => void;
 }
 
+function subscribeEmpty() {
+  return () => {};
+}
+
 export function Lightbox({
   isOpen,
   onClose,
@@ -28,6 +33,11 @@ export function Lightbox({
   onIndexChange,
 }: LightboxProps) {
   const { lang } = useLanguage();
+  const isClient = useSyncExternalStore(
+    subscribeEmpty,
+    () => true,
+    () => false
+  );
 
   const handleNext = useCallback(() => {
     onIndexChange((currentIndex + 1) % items.length);
@@ -53,30 +63,32 @@ export function Lightbox({
       }
     };
 
+    const previousOverflow = document.body.style.overflow;
     window.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
 
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = previousOverflow;
     };
   }, [isOpen, onClose, handleNext, handlePrev, lang]);
 
-  if (!isOpen || items.length === 0) return null;
+  if (!isClient || !isOpen || items.length === 0) return null;
 
   const currentItem = items[currentIndex];
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Image preview lightbox"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-black/92 backdrop-blur-xl p-4 sm:p-6 md:p-8 select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-between bg-black/95 backdrop-blur-md p-4 sm:p-6 md:p-8 select-none animate-in fade-in duration-200"
+      style={{ paddingTop: "max(1rem, env(safe-area-inset-top))" }}
       onClick={onClose}
     >
-      {/* Top Bar with Counter and Close Button */}
+      {/* Top Bar with Counter and High-Contrast Mobile Close Button */}
       <div
-        className="w-full max-w-6xl flex items-center justify-between text-white/80 z-10"
+        className="w-full max-w-6xl flex items-center justify-between text-white/80 z-20"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
@@ -93,7 +105,7 @@ export function Lightbox({
         <button
           type="button"
           onClick={onClose}
-          className="p-2.5 rounded-full bg-white/10 hover:bg-[#C6A66B] hover:text-[#111111] text-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+          className="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/25 flex items-center justify-center shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] cursor-pointer"
           aria-label="Close preview"
           title="Close (Esc)"
         >
@@ -157,6 +169,7 @@ export function Lightbox({
           </p>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

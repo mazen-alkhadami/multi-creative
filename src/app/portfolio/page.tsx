@@ -399,10 +399,10 @@ export default function PortfolioPage() {
               </div>
 
               {/* Bottom Card Footer */}
-              <div className="px-6 pb-6 pt-2 border-t border-[var(--border-subtle)]/50 flex items-center justify-between">
+              <div className="px-6 pb-6 pt-3 border-t border-[var(--border-subtle)]/50 flex flex-wrap items-center justify-between gap-3">
                 <Link
                   href={`/portfolio/${item.slug}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C6A66B] hover:text-[#D8BC84] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C6A66B] hover:text-[#D8BC84] transition-colors whitespace-nowrap"
                 >
                   <span>{lang === "ar" ? "تفاصيل دراسة الحالة" : "Case Study Details"}</span>
                   <ArrowUpRight className={cn("w-3.5 h-3.5", lang === "ar" && "rotate-[-90deg]")} />
@@ -412,7 +412,7 @@ export default function PortfolioPage() {
                   href="/request-project"
                   variant="outline"
                   size="sm"
-                  className="text-xs py-1 px-3"
+                  className="text-xs py-1 px-3 whitespace-nowrap shrink-0"
                 >
                   {lang === "ar" ? "طلب عمل مماثل" : "Request"}
                 </Button>

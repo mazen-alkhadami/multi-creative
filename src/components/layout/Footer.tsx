@@ -1,12 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Container";
 import { InstagramIcon, LinkedinIcon, GithubIcon } from "@/components/ui/SocialIcons";
 import { useTranslation, useLanguage } from "@/hooks";
 import { CONTACT_CONFIG } from "@/data/contactConfig";
+import { servicesData, ServiceItem } from "@/data/servicesData";
+import { getPublicServices } from "@/lib/data/services";
 import { 
   Calculator, 
   Palette, 
@@ -21,6 +23,21 @@ export function Footer() {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const currentYear = 2026;
+  const [services, setServices] = useState<ServiceItem[]>(servicesData);
+
+  useEffect(() => {
+    let mounted = true;
+    getPublicServices()
+      .then((live) => {
+        if (mounted && live && live.length > 0) {
+          setServices(live);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const quickLinks = [
     { href: "/", label: t.nav.home },
@@ -38,15 +55,10 @@ export function Footer() {
     { href: "/print-configurator", label: lang === "ar" ? "خيارات الطباعة" : "Print Options", icon: Palette },
   ];
 
-  const servicePillars = [
-    { href: "/services/website-design-development", label: lang === "ar" ? "تطوير المواقع الإلكترونية" : "Website Design & Development" },
-    { href: "/services/web-applications-development", label: lang === "ar" ? "تطوير تطبيقات الويب" : "Web Applications Development" },
-    { href: "/services/software-systems-development", label: lang === "ar" ? "تطوير البرمجيات والأنظمة" : "Software & Systems Development" },
-    { href: "/services/ai-automation-solutions", label: lang === "ar" ? "الذكاء الاصطناعي والأتمتة" : "AI & Automation Solutions" },
-    { href: "/services/graphic-design", label: lang === "ar" ? "التصميم الجرافيكي" : "Graphic Design" },
-    { href: "/services/printing-services", label: lang === "ar" ? "خدمات الطباعة" : "Printing Services" },
-    { href: "/services/promotional-gifts", label: lang === "ar" ? "الهدايا الدعائية" : "Promotional Gifts" },
-  ];
+  const servicePillars = services.map((service) => ({
+    href: `/services/${service.slug}`,
+    label: service.title[lang],
+  }));
 
   return (
     <footer className="relative z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 text-[var(--text-secondary)] transition-colors duration-300">

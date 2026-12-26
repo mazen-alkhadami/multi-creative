@@ -139,10 +139,10 @@ export default function ServicesPage() {
                   </div>
 
                   {/* Action Link to Detail Page */}
-                  <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
-                    <div className="flex items-center gap-4 text-xs font-mono text-[var(--text-tertiary)]">
+                  <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center sm:gap-4 text-xs font-mono text-[var(--text-tertiary)]">
                       {service.keyMetrics.slice(0, 2).map((m, mIdx) => (
-                        <span key={mIdx}>
+                        <span key={mIdx} className="truncate">
                           <strong className="text-[#C6A66B]">{m.value}</strong> {m.label[lang]}
                         </span>
                       ))}
@@ -152,6 +152,7 @@ export default function ServicesPage() {
                       href={`/services/${service.slug}`}
                       variant="outline"
                       size="sm"
+                      className="w-full sm:w-auto whitespace-nowrap justify-center shrink-0"
                       icon={<ArrowUpRight className={cn("w-3.5 h-3.5", lang === "ar" && "rotate-[-90deg]")} />}
                     >
                       {lang === "ar" ? "تفاصيل الخدمة والمعرض" : "Explore Detail & Gallery"}

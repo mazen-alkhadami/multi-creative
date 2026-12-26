@@ -16,10 +16,19 @@ export function generateStaticParams() {
   }));
 }
 
+function decodeSlugParam(rawSlug: string): string {
+  try {
+    return decodeURIComponent(rawSlug);
+  } catch {
+    return rawSlug;
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = await getPublicServiceBySlug(slug);
-  const service = data?.service || servicesData.find((s) => s.slug === slug);
+  const decodedSlug = decodeSlugParam(slug);
+  const data = await getPublicServiceBySlug(decodedSlug);
+  const service = data?.service;
 
   if (!service) {
     return {
@@ -40,7 +49,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
-  const result = await getPublicServiceBySlug(slug);
+  const decodedSlug = decodeSlugParam(slug);
+  const result = await getPublicServiceBySlug(decodedSlug);
 
   if (!result || !result.service) {
     notFound();
@@ -48,7 +58,7 @@ export default async function ServicePage({ params }: Props) {
 
   return (
     <ServiceDetailView
-      slug={slug}
+      slug={result.service.slug}
       service={result.service}
       prevService={result.prevService}
       nextService={result.nextService}

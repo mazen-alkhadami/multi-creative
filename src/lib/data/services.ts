@@ -112,12 +112,46 @@ export interface PublicServiceDetailResult {
   nextService?: ServiceItem | null;
 }
 
+const SERVICE_SLUG_ALIASES: Record<string, string> = {
+  "web-design": "website-design-development",
+  "web-development": "website-design-development",
+  "website-development": "website-design-development",
+  "web-apps": "web-applications-development",
+  "web-applications": "web-applications-development",
+  "software-development": "software-systems-development",
+  "software-systems": "software-systems-development",
+  "ai-automation": "ai-automation-solutions",
+  "ai": "ai-automation-solutions",
+  "branding": "graphic-design",
+  "visual-identity": "graphic-design",
+  "logos": "graphic-design",
+  "print": "printing-services",
+  "printing": "printing-services",
+  "gifts": "promotional-gifts",
+};
+
+function safeDecodeSlug(rawSlug: string): string {
+  try {
+    return decodeURIComponent(rawSlug).trim();
+  } catch {
+    return rawSlug.trim();
+  }
+}
+
+function resolveServiceSlugAlias(decodedSlug: string): string {
+  const lower = decodedSlug.toLowerCase();
+  return SERVICE_SLUG_ALIASES[lower] || lower;
+}
+
 /**
  * Fetches a single visible service by its unique slug, including linked published projects.
  */
 export async function getPublicServiceBySlug(
-  slug: string
+  rawSlug: string
 ): Promise<PublicServiceDetailResult | null> {
+  const decodedSlug = safeDecodeSlug(rawSlug);
+  const canonicalSlug = resolveServiceSlugAlias(decodedSlug);
+
   try {
     const supabase = createBrowserClient();
 
@@ -133,13 +167,20 @@ export async function getPublicServiceBySlug(
         ? (allServices as DbService[]).map(transformDbServiceToItem)
         : servicesData;
 
-    const currentIndex = servicesList.findIndex((s) => s.slug === slug);
+    const currentIndex = servicesList.findIndex(
+      (s) => s.slug === decodedSlug || s.slug === canonicalSlug
+    );
     if (currentIndex === -1) {
-      // Check baseline
-      const fallback = servicesData.find((s) => s.slug === slug);
-      if (!fallback) return null;
+      // Check baseline static data with alias support
+      const fallbackIdx = servicesData.findIndex(
+        (s) => s.slug === decodedSlug || s.slug === canonicalSlug
+      );
+      if (fallbackIdx === -1) return null;
       return {
-        service: fallback,
+        service: servicesData[fallbackIdx],
+        prevService:
+          servicesData[(fallbackIdx - 1 + servicesData.length) % servicesData.length],
+        nextService: servicesData[(fallbackIdx + 1) % servicesData.length],
         relatedProjects: [],
       };
     }
@@ -185,7 +226,7 @@ export async function getPublicServiceBySlug(
             slug
           )
         `)
-        .eq("services.slug", slug);
+        .eq("services.slug", currentService.slug);
 
       interface RawProjectRow {
         projects?: (Record<string, unknown> & {
@@ -236,11 +277,16 @@ export async function getPublicServiceBySlug(
       nextService,
     };
   } catch (err) {
-    console.warn(`[getPublicServiceBySlug] Exception for "${slug}":`, err);
-    const fallback = servicesData.find((s) => s.slug === slug);
-    if (!fallback) return null;
+    console.warn(`[getPublicServiceBySlug] Exception for "${decodedSlug}":`, err);
+    const fallbackIdx = servicesData.findIndex(
+      (s) => s.slug === decodedSlug || s.slug === canonicalSlug
+    );
+    if (fallbackIdx === -1) return null;
     return {
-      service: fallback,
+      service: servicesData[fallbackIdx],
+      prevService:
+        servicesData[(fallbackIdx - 1 + servicesData.length) % servicesData.length],
+      nextService: servicesData[(fallbackIdx + 1) % servicesData.length],
       relatedProjects: [],
     };
   }

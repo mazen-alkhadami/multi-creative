@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -333,7 +334,15 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   };
 
-  return (
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
+  if (!isClient) return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -344,7 +353,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-[120] flex items-start justify-center pt-16 sm:pt-20 px-4 bg-black/80 backdrop-blur-md"
+          className="fixed inset-0 z-[9999] flex items-start justify-center pt-16 sm:pt-20 px-4 bg-black/80 backdrop-blur-md"
           onClick={handleClose}
         >
           <motion.div
@@ -493,6 +502,7 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

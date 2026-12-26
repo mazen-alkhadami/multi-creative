@@ -128,14 +128,24 @@ export async function PATCH(
       updated_at: new Date().toISOString(),
     };
 
-    if (title_ar !== undefined && typeof title_ar === "string") updates.title_ar = title_ar.trim();
-    if (title_en !== undefined && typeof title_en === "string") updates.title_en = title_en.trim();
+    if (title_ar !== undefined && typeof title_ar === "string" && title_ar.trim()) {
+      updates.title_ar = title_ar.trim();
+    }
+    if (title_en !== undefined && typeof title_en === "string") {
+      const trimmedEn = title_en.trim();
+      if (trimmedEn) {
+        updates.title_en = trimmedEn;
+      } else if (typeof title_ar === "string" && title_ar.trim()) {
+        updates.title_en = title_ar.trim();
+      }
+    }
     if (slug !== undefined && typeof slug === "string") {
-      updates.slug = slug
+      const cleanedSlug = slug
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
+      if (cleanedSlug) updates.slug = cleanedSlug;
     }
     if (number !== undefined) updates.number = String(number).padStart(2, "0");
     if (summary_ar !== undefined && typeof summary_ar === "string") updates.summary_ar = summary_ar.trim();

@@ -25,6 +25,7 @@ import {
   ArrowRight,
   ArrowLeft,
   Tag,
+  ChevronDown,
 } from "lucide-react";
 
 interface ServiceOption {
@@ -364,8 +365,22 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
   };
 
   // Construct Live Preview Object for Modal
+  const [showAdvancedVisual, setShowAdvancedVisual] = useState(false);
+
   const primaryServiceObj =
     servicesList.find((s) => s.id === primaryServiceId) || servicesList[0];
+
+  const isSliderMode =
+    primaryServiceObj?.display_mode === "slider" ||
+    (primaryServiceObj
+      ? [
+          "graphic-design",
+          "printing-services",
+          "promotional-gifts",
+          "visual-identity",
+          "branding",
+        ].includes(primaryServiceObj.slug)
+      : false);
 
   const previewItem: ExtendedPortfolioItem = {
     id: projectId || "preview",
@@ -400,14 +415,21 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
     setErrorMessage(null);
     setSuccessMessage(null);
 
-    if (!titleAr.trim() || !titleEn.trim()) {
+    if (!titleAr.trim()) {
+      setErrorMessage(
+        isArabic ? "يرجى إدخال عنوان المشروع بالعربية" : "Arabic project title is required"
+      );
+      return;
+    }
+
+    if (!isSliderMode && !titleEn.trim()) {
       setErrorMessage(
         isArabic ? "يرجى إدخال عنوان المشروع باللغتين" : "Project title is required in both languages"
       );
       return;
     }
 
-    if (!summaryAr.trim() || !summaryEn.trim()) {
+    if (!isSliderMode && (!summaryAr.trim() || !summaryEn.trim())) {
       setErrorMessage(
         isArabic ? "يرجى إدخال نبذة مختصرة عن المشروع باللغتين" : "Project summary is required in both languages"
       );
@@ -423,32 +445,41 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
 
     setIsSubmitting(true);
 
+    const finalTitleEn = titleEn.trim() || titleAr.trim();
+    const cleanedManualSlug = (slug.trim() || titleEn)
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
     const payload = {
       title_ar: titleAr.trim(),
-      title_en: titleEn.trim(),
-      slug: slug.trim() || titleEn.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      title_en: finalTitleEn,
+      slug: cleanedManualSlug,
       number: number.trim() || "01",
       summary_ar: summaryAr.trim(),
       summary_en: summaryEn.trim(),
-      description_ar: descriptionAr.trim() || null,
-      description_en: descriptionEn.trim() || null,
-      challenge_ar: challengeAr.trim() || null,
-      challenge_en: challengeEn.trim() || null,
-      solution_ar: solutionAr.trim() || null,
-      solution_en: solutionEn.trim() || null,
-      result_ar: resultAr.trim() || null,
-      result_en: resultEn.trim() || null,
-      deliverables: deliverables.filter((d) => d.ar.trim() || d.en.trim()),
-      tools: tools,
+      description_ar: isSliderMode ? null : descriptionAr.trim() || null,
+      description_en: isSliderMode ? null : descriptionEn.trim() || null,
+      challenge_ar: isSliderMode ? null : challengeAr.trim() || null,
+      challenge_en: isSliderMode ? null : challengeEn.trim() || null,
+      solution_ar: isSliderMode ? null : solutionAr.trim() || null,
+      solution_en: isSliderMode ? null : solutionEn.trim() || null,
+      result_ar: isSliderMode ? null : resultAr.trim() || null,
+      result_en: isSliderMode ? null : resultEn.trim() || null,
+      deliverables: isSliderMode ? [] : deliverables.filter((d) => d.ar.trim() || d.en.trim()),
+      tools: isSliderMode ? [] : tools,
       cover_image: coverImage.trim(),
       coverImage: coverImage.trim(),
       gallery: gallery.length > 0 ? gallery : [coverImage.trim()],
-      preview_url: previewUrl.trim() || null,
+      preview_url: isSliderMode ? null : previewUrl.trim() || null,
       status: status,
       is_concept: isConcept,
       year: year.trim() || "2026",
       primary_service_id: primaryServiceId,
-      additional_service_ids: additionalServiceIds.filter((id) => id !== primaryServiceId),
+      additional_service_ids: isSliderMode
+        ? []
+        : additionalServiceIds.filter((id) => id !== primaryServiceId),
     };
 
     try {
@@ -552,140 +583,445 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
       {/* Main Form */}
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Column (2 spans): Content, bilingual fields, case study */}
+          {/* Main Column (2 spans): Service Selector, Adaptive Fields, Media/Case Study */}
           <div className="lg:col-span-2 space-y-8">
+            {/* Prominent Service / Category Selector */}
+            <div className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-surface)] border border-[#C6A66B]/30 shadow-sm space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
+                <div className="flex items-center gap-2 text-[#C6A66B] font-bold text-sm">
+                  <Sparkles size={18} />
+                  <span>{isArabic ? "تصنيف الخدمة وطريقة العرض *" : "Service Category & Display Mode *"}</span>
+                </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold border ${
+                    isSliderMode
+                      ? "bg-[#C6A66B]/15 border-[#C6A66B]/40 text-[#C6A66B]"
+                      : "bg-sky-500/10 border-sky-500/30 text-sky-400"
+                  }`}
+                >
+                  {isSliderMode
+                    ? isArabic
+                      ? "وضع الرفع السريع (سلايدر بصري)"
+                      : "Quick Visual Upload (Slider Mode)"
+                    : isArabic
+                    ? "وضع دراسة الحالة الكاملة"
+                    : "Full Case Study Mode"}
+                </span>
+              </div>
+
+              {isLoadingServices ? (
+                <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] py-2">
+                  <Loader2 size={16} className="animate-spin text-[#C6A66B]" />
+                  <span>{isArabic ? "جاري تحميل قائمة الخدمات..." : "Loading services..."}</span>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                  <div className="md:col-span-6">
+                    <select
+                      required
+                      value={primaryServiceId}
+                      onChange={(e) => setPrimaryServiceId(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#C6A66B]"
+                    >
+                      {servicesList.map((service) => (
+                        <option key={service.id} value={service.id}>
+                          {service.number} - {isArabic ? service.title_ar : service.title_en}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="md:col-span-6">
+                    <div
+                      className={`p-3 rounded-xl border text-[11px] leading-relaxed flex items-start gap-2 ${
+                        isSliderMode
+                          ? "bg-[#C6A66B]/10 border-[#C6A66B]/35 text-[#D8BC84]"
+                          : "bg-sky-500/10 border-sky-500/30 text-sky-300"
+                      }`}
+                    >
+                      <Sparkles size={14} className="shrink-0 mt-0.5" />
+                      <span>
+                        {isSliderMode
+                          ? isArabic
+                            ? "سيُعرض هذا العمل تلقائياً في السلايدر البصري — ارفع صورة الغلاف وصور المعرض فقط."
+                            : "Appears in the Visual Slider — only title and design images are needed."
+                          : isArabic
+                          ? "سيُعرض كصفحة مشروع وتفاصيل كاملة (Case Study)."
+                          : "Displayed as a full Case Study & project detail page."}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Basic Info Box */}
             <div className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm space-y-6">
               <div className="flex items-center gap-2 text-[#C6A66B] border-b border-[var(--border-subtle)] pb-4 font-bold text-sm">
                 <Layers size={18} />
-                <span>{isArabic ? "البيانات الأساسية والهوية" : "Core Details & Identity"}</span>
+                <span>
+                  {isSliderMode
+                    ? isArabic
+                      ? "عنوان التصميم"
+                      : "Design Title"
+                    : isArabic
+                    ? "البيانات الأساسية والهوية"
+                    : "Core Details & Identity"}
+                </span>
               </div>
 
               {/* Titles AR / EN */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                    {isArabic ? "عنوان المشروع (بالعربية) *" : "Project Title (Arabic) *"}
+                    {isSliderMode
+                      ? isArabic
+                        ? "عنوان التصميم (بالعربية) *"
+                        : "Design Title (Arabic) *"
+                      : isArabic
+                      ? "عنوان المشروع (بالعربية) *"
+                      : "Project Title (Arabic) *"}
                   </label>
                   <input
                     type="text"
                     required
                     value={titleAr}
                     onChange={(e) => setTitleAr(e.target.value)}
-                    placeholder="مثال: متجر بُن كود الفاخر"
+                    placeholder={isSliderMode ? "مثال: هوية بصرية متكاملة — شركة أفق" : "مثال: متجر بُن كود الفاخر"}
                     className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                    {isArabic ? "عنوان المشروع (بالإنجليزية) *" : "Project Title (English) *"}
+                    {isSliderMode
+                      ? isArabic
+                        ? "عنوان التصميم بالإنجليزية (اختياري)"
+                        : "Design Title (English — Optional)"
+                      : isArabic
+                      ? "عنوان المشروع (بالإنجليزية) *"
+                      : "Project Title (English) *"}
                   </label>
                   <input
                     type="text"
-                    required
+                    required={!isSliderMode}
                     value={titleEn}
                     onChange={(e) => handleTitleEnChange(e.target.value)}
-                    placeholder="e.g. Bun Code Specialty Coffee"
+                    placeholder={
+                      isSliderMode
+                        ? isArabic
+                          ? "يُستخدم العربي تلقائياً إذا تُرك فارغاً"
+                          : "Defaults to Arabic title if empty"
+                        : "e.g. Bun Code Specialty Coffee"
+                    }
                     className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
                   />
                 </div>
               </div>
 
-              {/* Slug & Number */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                    {isArabic ? "المعرف الرابط (Slug) *" : "URL Slug *"}
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      required
-                      value={slug}
-                      onChange={(e) => {
-                        setSlug(e.target.value);
-                        setSlugEditedManually(true);
-                      }}
-                      placeholder="bun-code-specialty-coffee"
-                      className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-mono text-xs focus:outline-none focus:border-[#C6A66B]"
+              {isSliderMode ? (
+                /* Collapsible Advanced Settings for Slider Mode */
+                <div className="border-t border-[var(--border-subtle)] pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvancedVisual((prev) => !prev)}
+                    className="flex items-center justify-between w-full text-xs font-bold text-[var(--text-secondary)] hover:text-[#C6A66B] transition-colors cursor-pointer"
+                  >
+                    <span>
+                      {isArabic
+                        ? "إعدادات متقدمة (Slug ووصف مختصر اختياري)"
+                        : "Advanced (Optional Slug & Short Caption)"}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform duration-200 ${showAdvancedVisual ? "rotate-180" : ""}`}
                     />
+                  </button>
+
+                  {showAdvancedVisual && (
+                    <div className="mt-4 space-y-4">
+                      <div>
+                        <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                          {isArabic ? "المعرف الرابط (Slug — اختياري)" : "URL Slug (Optional)"}
+                        </label>
+                        <input
+                          type="text"
+                          value={slug}
+                          onChange={(e) => {
+                            setSlug(e.target.value);
+                            setSlugEditedManually(true);
+                          }}
+                          placeholder="auto-generated-from-title"
+                          className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-mono text-xs focus:outline-none focus:border-[#C6A66B]"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                            {isArabic ? "تعليق مختصر (عربي — اختياري)" : "Short Caption (Arabic — Optional)"}
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={summaryAr}
+                            onChange={(e) => setSummaryAr(e.target.value)}
+                            className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                            {isArabic ? "تعليق مختصر (إنجليزي — اختياري)" : "Short Caption (English — Optional)"}
+                          </label>
+                          <textarea
+                            rows={2}
+                            value={summaryEn}
+                            onChange={(e) => setSummaryEn(e.target.value)}
+                            className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* Slug & Number */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                        {isArabic ? "المعرف الرابط (Slug) *" : "URL Slug *"}
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          required
+                          value={slug}
+                          onChange={(e) => {
+                            setSlug(e.target.value);
+                            setSlugEditedManually(true);
+                          }}
+                          placeholder="bun-code-specialty-coffee"
+                          className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-mono text-xs focus:outline-none focus:border-[#C6A66B]"
+                        />
+                      </div>
+                      <span className="text-[10px] text-[var(--text-tertiary)] mt-1 block">
+                        {isArabic ? "يظهر في الرابط: /portfolio/your-slug" : "URL: /portfolio/your-slug"}
+                      </span>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                        {isArabic ? "رقم المشروع (ترتيب)" : "Project #" }
+                      </label>
+                      <input
+                        type="text"
+                        value={number}
+                        onChange={(e) => setNumber(e.target.value)}
+                        placeholder="01"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-mono text-sm focus:outline-none focus:border-[#C6A66B]"
+                      />
+                    </div>
                   </div>
-                  <span className="text-[10px] text-[var(--text-tertiary)] mt-1 block">
-                    {isArabic ? "يظهر في الرابط: /portfolio/your-slug" : "URL: /portfolio/your-slug"}
-                  </span>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                    {isArabic ? "رقم المشروع (ترتيب)" : "Project #" }
-                  </label>
-                  <input
-                    type="text"
-                    value={number}
-                    onChange={(e) => setNumber(e.target.value)}
-                    placeholder="01"
-                    className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-mono text-sm focus:outline-none focus:border-[#C6A66B]"
-                  />
-                </div>
-              </div>
 
-              {/* Summaries AR / EN */}
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                    {isArabic ? "نبذة تسويقية ملخصة (عربي) *" : "Short Summary (Arabic) *"}
-                  </label>
-                  <textarea
-                    required
-                    rows={2}
-                    value={summaryAr}
-                    onChange={(e) => setSummaryAr(e.target.value)}
-                    placeholder="نبذة مكثفة وموجزة عن فكرة المشروع وقيمته المضافة..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                    {isArabic ? "نبذة تسويقية ملخصة (إنجليزي) *" : "Short Summary (English) *"}
-                  </label>
-                  <textarea
-                    required
-                    rows={2}
-                    value={summaryEn}
-                    onChange={(e) => setSummaryEn(e.target.value)}
-                    placeholder="Concise overview highlighting key value proposition..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
-                  />
-                </div>
-              </div>
+                  {/* Summaries AR / EN */}
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                        {isArabic ? "نبذة تسويقية ملخصة (عربي) *" : "Short Summary (Arabic) *"}
+                      </label>
+                      <textarea
+                        required
+                        rows={2}
+                        value={summaryAr}
+                        onChange={(e) => setSummaryAr(e.target.value)}
+                        placeholder="نبذة مكثفة وموجزة عن فكرة المشروع وقيمته المضافة..."
+                        className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                        {isArabic ? "نبذة تسويقية ملخصة (إنجليزي) *" : "Short Summary (English) *"}
+                      </label>
+                      <textarea
+                        required
+                        rows={2}
+                        value={summaryEn}
+                        onChange={(e) => setSummaryEn(e.target.value)}
+                        placeholder="Concise overview highlighting key value proposition..."
+                        className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
+                      />
+                    </div>
+                  </div>
 
-              {/* Detailed Descriptions AR / EN */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
-                <div>
-                  <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                    {isArabic ? "الوصف التفصيلي للمشروع (عربي)" : "Detailed Description (Arabic)"}
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={descriptionAr}
-                    onChange={(e) => setDescriptionAr(e.target.value)}
-                    placeholder="تفاصيل وشرح أوفى عن المشروع ومراحل بنائه..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                    {isArabic ? "الوصف التفصيلي للمشروع (إنجليزي)" : "Detailed Description (English)"}
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={descriptionEn}
-                    onChange={(e) => setDescriptionEn(e.target.value)}
-                    placeholder="Comprehensive description of the project execution..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
-                  />
-                </div>
-              </div>
+                  {/* Detailed Descriptions AR / EN */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+                    <div>
+                      <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                        {isArabic ? "الوصف التفصيلي للمشروع (عربي)" : "Detailed Description (Arabic)"}
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={descriptionAr}
+                        onChange={(e) => setDescriptionAr(e.target.value)}
+                        placeholder="تفاصيل وشرح أوفى عن المشروع ومراحل بنائه..."
+                        className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                        {isArabic ? "الوصف التفصيلي للمشروع (إنجليزي)" : "Detailed Description (English)"}
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={descriptionEn}
+                        onChange={(e) => setDescriptionEn(e.target.value)}
+                        placeholder="Comprehensive description of the project execution..."
+                        className="w-full px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B]"
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
+
+            {isSliderMode ? (
+              /* Media Uploads Promoted to Primary Column in Visual Slider Mode */
+              <div className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm space-y-6">
+                <h3 className="font-bold text-sm text-[var(--text-primary)] border-b border-[var(--border-subtle)] pb-3">
+                  {isArabic ? "صور التصميم والمعرض (Supabase Storage)" : "Design Cover & Gallery Images"}
+                </h3>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                  {/* Cover Image */}
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
+                      {isArabic ? "صورة الغلاف الرئيسية *" : "Cover Image *"}
+                    </label>
+                    <div className="relative aspect-[16/10] rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] overflow-hidden mb-3">
+                      <Image
+                        src={coverImage}
+                        alt="Cover preview"
+                        fill
+                        className="object-contain p-2"
+                        unoptimized
+                      />
+                      {uploadingCover && (
+                        <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-2">
+                          <Loader2 size={24} className="animate-spin text-[#C6A66B]" />
+                          <span className="text-xs text-white">
+                            {isArabic ? "جاري الرفع..." : "Uploading..."}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <label className="w-full cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#C6A66B] text-[#111111] hover:bg-[#D8BC84] transition-all">
+                      <Upload size={14} />
+                      <span>{isArabic ? "رفع صورة غلاف جديدة" : "Upload Cover"}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCoverUpload}
+                        disabled={uploadingCover}
+                        className="hidden"
+                      />
+                    </label>
+                    {coverUploadError && (
+                      <div className="mt-2.5 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
+                        <AlertCircle size={15} className="shrink-0 text-rose-400" />
+                        <span>{coverUploadError}</span>
+                      </div>
+                    )}
+                    <div className="mt-3">
+                      <label className="block text-[11px] font-semibold text-[var(--text-tertiary)] mb-1">
+                        {isArabic ? "أو رابط الصورة المباشر (URL):" : "Or direct image URL:"}
+                      </label>
+                      <input
+                        type="text"
+                        value={coverImage}
+                        onChange={(e) => {
+                          setCoverImage(e.target.value);
+                          setCoverUploadError(null);
+                        }}
+                        placeholder="https://... أو /images/..."
+                        className="w-full px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-xs font-mono focus:outline-none focus:border-[#C6A66B]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Gallery Images */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="block text-xs font-bold text-[var(--text-primary)]">
+                        {isArabic ? "صور السلايدر الإضافية (Gallery)" : "Additional Slide Images"}
+                      </label>
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--bg-secondary)] border border-[var(--border-subtle)] hover:border-[#C6A66B]/50 transition-all text-[#C6A66B]">
+                        <Plus size={12} />
+                        <span>{isArabic ? "إضافة صور" : "Add Images"}</span>
+                        <input
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          onChange={handleGalleryUpload}
+                          disabled={uploadingGallery}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+
+                    {uploadingGallery && (
+                      <div className="p-3 mb-3 rounded-xl bg-[#C6A66B]/10 text-[#C6A66B] text-xs flex items-center gap-2">
+                        <Loader2 size={14} className="animate-spin" />
+                        <span>{isArabic ? "جاري رفع صور المعرض إلى السحابة..." : "Uploading to storage..."}</span>
+                      </div>
+                    )}
+
+                    <div className="space-y-2 max-h-72 overflow-y-auto pe-1">
+                      {gallery.map((imgUrl, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-2 p-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]"
+                        >
+                          <div className="relative w-12 h-10 rounded-lg overflow-hidden shrink-0 border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                            <Image
+                              src={imgUrl}
+                              alt={`Gallery ${idx + 1}`}
+                              fill
+                              className="object-contain p-0.5"
+                              unoptimized
+                            />
+                          </div>
+                          <span className="text-[10px] font-mono text-[var(--text-tertiary)] flex-1 truncate">
+                            {imgUrl.split("/").pop()}
+                          </span>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => moveGalleryImage(idx, "up")}
+                              disabled={idx === 0}
+                              className="p-1 rounded text-[var(--text-tertiary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+                            >
+                              <ArrowUp size={12} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveGalleryImage(idx, "down")}
+                              disabled={idx === gallery.length - 1}
+                              className="p-1 rounded text-[var(--text-tertiary)] hover:text-[var(--text-primary)] disabled:opacity-30"
+                            >
+                              <ArrowDown size={12} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeGalleryImage(idx)}
+                              className="p-1 rounded text-rose-400 hover:bg-rose-500/10"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
 
             {/* Case Study Details (Challenge, Solution, Result) */}
             <div className="p-6 sm:p-8 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm space-y-6">
@@ -880,9 +1216,11 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
                 ))}
               </div>
             </div>
+              </>
+            )}
           </div>
 
-          {/* Sidebar Column (1 span): Services, Status, Media uploads, Concept toggle */}
+          {/* Sidebar Column (1 span): Status, Additional Services, Media uploads (Case Study mode) */}
           <div className="space-y-8">
             {/* Status & Visibility Box */}
             <div className="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm space-y-6">
@@ -948,27 +1286,31 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
                 </div>
               </div>
 
-              {/* External Preview URL */}
-              <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">
-                  {isArabic ? "رابط المعاينة الخارجية (Live URL)" : "Live Project URL"}
-                </label>
-                <div className="relative">
-                  <input
-                    type="url"
-                    value={previewUrl}
-                    onChange={(e) => setPreviewUrl(e.target.value)}
-                    placeholder="https://example.com"
-                    className="w-full px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-xs font-mono focus:outline-none focus:border-[#C6A66B]"
-                  />
+              {/* External Preview URL (Case Study Mode Only) */}
+              {!isSliderMode && (
+                <div>
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">
+                    {isArabic ? "رابط المعاينة الخارجية (Live URL)" : "Live Project URL"}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="url"
+                      value={previewUrl}
+                      onChange={(e) => setPreviewUrl(e.target.value)}
+                      placeholder="https://example.com"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-xs font-mono focus:outline-none focus:border-[#C6A66B]"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
-            {/* Services Selector Box */}
+            {!isSliderMode && (
+              <>
+            {/* Additional Services Selector Box */}
             <div className="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-sm space-y-6">
               <h3 className="font-bold text-sm text-[var(--text-primary)] border-b border-[var(--border-subtle)] pb-3">
-                {isArabic ? "تصنيف الخدمات (الخدمات السبع)" : "Services Categorization"}
+                {isArabic ? "خدمات إضافية مرتبطة بالمشروع" : "Additional Linked Services"}
               </h3>
 
               {isLoadingServices ? (
@@ -977,90 +1319,30 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
                   <span>{isArabic ? "جاري تحميل قائمة الخدمات..." : "Loading services..."}</span>
                 </div>
               ) : (
-                <>
-                  {/* Primary Service */}
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                      {isArabic ? "الخدمة الرئيسية (إلزامي) *" : "Primary Service (Required) *"}
-                    </label>
-                    <select
-                      required
-                      value={primaryServiceId}
-                      onChange={(e) => setPrimaryServiceId(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-primary)] text-xs font-semibold focus:outline-none focus:border-[#C6A66B]"
-                    >
-                      {servicesList.map((service) => (
-                        <option key={service.id} value={service.id}>
-                          {service.number} - {isArabic ? service.title_ar : service.title_en}
-                        </option>
-                      ))}
-                    </select>
-
-                    {/* Live Display Mode Hint based on selected Primary Service */}
-                    {(() => {
-                      const selectedService = servicesList.find((s) => s.id === primaryServiceId);
-                      if (!selectedService) return null;
-                      const mode =
-                        selectedService.display_mode ||
-                        (["graphic-design", "printing-services", "promotional-gifts"].includes(
-                          selectedService.slug
-                        )
-                          ? "slider"
-                          : "case_study");
+                <div className="space-y-2 max-h-48 overflow-y-auto pe-1">
+                  {servicesList
+                    .filter((s) => s.id !== primaryServiceId)
+                    .map((service) => {
+                      const isSelected = additionalServiceIds.includes(service.id);
                       return (
-                        <div
-                          className={`mt-2.5 p-3 rounded-xl border text-[11px] leading-relaxed flex items-start gap-2 ${
-                            mode === "slider"
-                              ? "bg-[#C6A66B]/10 border-[#C6A66B]/35 text-[#D8BC84]"
-                              : "bg-sky-500/10 border-sky-500/30 text-sky-300"
+                        <button
+                          key={service.id}
+                          type="button"
+                          onClick={() => toggleAdditionalService(service.id)}
+                          className={`w-full text-start p-2.5 rounded-xl text-xs flex items-center justify-between border transition-all ${
+                            isSelected
+                              ? "bg-[#C6A66B]/15 border-[#C6A66B]/40 text-[#C6A66B] font-bold"
+                              : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >
-                          <Sparkles size={14} className="shrink-0 mt-0.5" />
                           <span>
-                            {mode === "slider"
-                              ? isArabic
-                                ? "سيُعرض هذا العمل تلقائياً في السلايدر البصري — ارفع صورة الغلاف وصور المعرض ليتم عرضها كسلايدات."
-                                : "This project will automatically appear in the Visual Slider — upload a cover image and gallery images to display as slides."
-                              : isArabic
-                              ? "سيُعرض كصفحة مشروع وتفاصيل كاملة."
-                              : "Will be displayed as a full Case Study & project detail page."}
+                            {service.number} - {isArabic ? service.title_ar : service.title_en}
                           </span>
-                        </div>
+                          {isSelected && <CheckCircle2 size={14} className="shrink-0" />}
+                        </button>
                       );
-                    })()}
-                  </div>
-
-                  {/* Additional Services */}
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-primary)] mb-2">
-                      {isArabic ? "خدمات إضافية مرتبطة بالمشروع" : "Additional Linked Services"}
-                    </label>
-                    <div className="space-y-2 max-h-48 overflow-y-auto pe-1">
-                      {servicesList
-                        .filter((s) => s.id !== primaryServiceId)
-                        .map((service) => {
-                          const isSelected = additionalServiceIds.includes(service.id);
-                          return (
-                            <button
-                              key={service.id}
-                              type="button"
-                              onClick={() => toggleAdditionalService(service.id)}
-                              className={`w-full text-start p-2.5 rounded-xl text-xs flex items-center justify-between border transition-all ${
-                                isSelected
-                                  ? "bg-[#C6A66B]/15 border-[#C6A66B]/40 text-[#C6A66B] font-bold"
-                                  : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                              }`}
-                            >
-                              <span>
-                                {service.number} - {isArabic ? service.title_ar : service.title_en}
-                              </span>
-                              {isSelected && <CheckCircle2 size={14} className="shrink-0" />}
-                            </button>
-                          );
-                        })}
-                    </div>
-                  </div>
-                </>
+                    })}
+                </div>
               )}
             </div>
 
@@ -1207,6 +1489,8 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
                 </div>
               </div>
             </div>
+              </>
+            )}
 
             {/* Submit Action Card */}
             <div className="p-6 rounded-3xl bg-[var(--bg-surface)] border border-[#C6A66B]/30 shadow-lg space-y-4">
