@@ -16,9 +16,12 @@ export interface ServiceGalleryItem {
   tag: { ar: string; en: string };
 }
 
+export type ServiceDisplayMode = "case_study" | "slider";
+
 export interface ServiceItem {
   slug: string;
   number: string;
+  display_mode?: ServiceDisplayMode;
   title: { ar: string; en: string };
   tagline: { ar: string; en: string };
   shortDescription: { ar: string; en: string };

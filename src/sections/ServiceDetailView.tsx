@@ -302,7 +302,7 @@ export function ServiceDetailView({
                         sizes="(max-width: 768px) 100vw, 33vw"
                       />
                       <div className="absolute top-3 start-3 flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded bg-black/70 backdrop-blur-md text-[10px] font-mono text-[#C6A66B] border border-[#C6A66B]/30 font-bold">
+                        <span className="px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-[#C6A66B] border border-[#C6A66B]/30 font-bold">
                           {p.number}
                         </span>
                       </div>

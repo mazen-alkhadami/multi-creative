@@ -17,7 +17,7 @@ export function ThemeSwitcher({ className = "" }: ThemeSwitcherProps) {
       onClick={toggleTheme}
       type="button"
       className={cn(
-        "relative p-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/40 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] cursor-pointer",
+        "group relative p-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/50 hover:bg-[var(--accent-gold-subtle)] hover:scale-105 active:scale-95 transition-[transform,color,border-color,background-color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B] cursor-pointer",
         className
       )}
       aria-label={theme === "dark" ? "Activate Light Mode" : "تفعيل الوضع الداكن"}

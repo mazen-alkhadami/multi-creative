@@ -1,4 +1,5 @@
 export * from "./HeroSection";
+export * from "./MarqueeStrip";
 export * from "./MeetTheTeamSection";
 export * from "./CoreCapabilitiesSection";
 export * from "./ServicesShowcaseSection";

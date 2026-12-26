@@ -28,6 +28,7 @@ interface AdminServiceItem {
   short_description_en: string;
   is_visible: boolean;
   sort_order: number;
+  display_mode?: "case_study" | "slider";
   projects_count: number;
 }
 
@@ -258,8 +259,28 @@ export default function AdminServicesPage() {
                           {service.number}
                         </span>
                         <div>
-                          <h4 className="font-bold text-sm text-[var(--text-primary)] group-hover:text-[#C6A66B] transition-colors">
-                            {isArabic ? service.title_ar : service.title_en}
+                          <h4 className="font-bold text-sm text-[var(--text-primary)] group-hover:text-[#C6A66B] transition-colors flex flex-wrap items-center gap-2">
+                            <span>{isArabic ? service.title_ar : service.title_en}</span>
+                            {(() => {
+                              const mode =
+                                service.display_mode ||
+                                (["graphic-design", "printing-services", "promotional-gifts"].includes(service.slug)
+                                  ? "slider"
+                                  : "case_study");
+                              return (
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                                    mode === "slider"
+                                      ? "bg-[#C6A66B]/15 text-[#C6A66B] border-[#C6A66B]/35"
+                                      : "bg-sky-500/10 text-sky-400 border-sky-500/30"
+                                  }`}
+                                >
+                                  {mode === "slider"
+                                    ? isArabic ? "سلايدر" : "Slider"
+                                    : isArabic ? "دراسة حالة" : "Case Study"}
+                                </span>
+                              );
+                            })()}
                           </h4>
                           <p className="text-[11px] text-[var(--text-tertiary)]">
                             {isArabic ? service.title_en : service.title_ar}

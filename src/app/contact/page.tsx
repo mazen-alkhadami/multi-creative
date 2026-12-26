@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { InstagramIcon, LinkedinIcon, GithubIcon } from "@/components/ui/SocialIcons";
 import { servicesData } from "@/data/servicesData";
 import { CONTACT_CONFIG } from "@/data/contactConfig";
@@ -55,7 +57,7 @@ export function ContactPage() {
   };
 
   return (
-    <div className="py-12 md:py-20">
+    <div className="py-12 md:py-20 overflow-x-clip">
       <Container>
         {/* Header Section */}
         <div className="max-w-3xl mb-12 md:mb-16">
@@ -74,10 +76,10 @@ export function ContactPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Official Contact Info Card */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="p-8 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg space-y-6">
+          <div className="lg:col-span-5 min-w-0 space-y-6">
+            <SpotlightCard className="p-5 sm:p-8 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg space-y-6">
               <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)] pb-4 border-b border-[var(--border-subtle)]">
                 {lang === "ar" ? "بيانات التواصل المعتمدة" : "Official Contact Details"}
               </h2>
@@ -115,7 +117,7 @@ export function ContactPage() {
                     <span className="text-[11px] text-[var(--text-muted)] block">
                       {lang === "ar" ? "البريد الإلكتروني الرسمي" : "Official Email"}
                     </span>
-                    <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] truncate block" dir="ltr">
+                    <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] break-all block" dir="ltr">
                       {CONTACT_CONFIG.email}
                     </span>
                   </div>
@@ -143,7 +145,7 @@ export function ContactPage() {
                   href={CONTACT_CONFIG.phone.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm transition-all shadow-lg shadow-[#C6A66B]/20 hover:scale-[1.02] active:scale-[0.98]"
+                  className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm transition-[transform,background-color,box-shadow] duration-200 shadow-lg shadow-[#C6A66B]/20 hover:-translate-y-0.5 active:scale-[0.97]"
                 >
                   <MessageCircle className="w-5 h-5 text-[#111111]" />
                   <span>{lang === "ar" ? "محادثة فورية عبر واتساب" : "Chat on WhatsApp Now"}</span>
@@ -155,13 +157,13 @@ export function ContactPage() {
                 <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider block mb-3">
                   {lang === "ar" ? "حساباتنا الرسمية" : "Official Social Accounts"}
                 </span>
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <a
                     href={CONTACT_CONFIG.socials.instagram.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram"
-                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/40 transition-all flex items-center gap-2 text-xs"
+                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/40 hover:scale-105 active:scale-95 transition-[transform,color,border-color] duration-200 flex items-center gap-2 text-xs"
                   >
                     <InstagramIcon className="w-4 h-4" />
                     <span>{CONTACT_CONFIG.socials.instagram.handle}</span>
@@ -172,7 +174,7 @@ export function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
-                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/40 transition-all"
+                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/40 hover:scale-105 active:scale-95 transition-[transform,color,border-color] duration-200 inline-flex"
                   >
                     <LinkedinIcon className="w-4 h-4" />
                   </a>
@@ -182,18 +184,18 @@ export function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub"
-                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/40 transition-all"
+                    className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/40 hover:scale-105 active:scale-95 transition-[transform,color,border-color] duration-200 inline-flex"
                   >
                     <GithubIcon className="w-4 h-4" />
                   </a>
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-7">
-            <div className="p-8 sm:p-10 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg">
+          <div className="lg:col-span-7 min-w-0">
+            <SpotlightCard className="p-5 sm:p-8 md:p-10 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-lg">
               <div className="mb-8">
                 <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)] mb-2">
                   {lang === "ar" ? "أرسل رسالة أو استفسار" : "Send an Inquiry"}
@@ -278,7 +280,7 @@ export function ContactPage() {
                     <select
                       value={formData.service}
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B] transition-colors"
+                      className="w-full max-w-full truncate px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] text-sm focus:outline-none focus:border-[#C6A66B] transition-colors"
                     >
                       {servicesData.map((s) => (
                         <option key={s.slug} value={s.slug}>
@@ -306,19 +308,21 @@ export function ContactPage() {
                   </div>
 
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <button
+                    <Button
                       type="submit"
-                      className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-md shadow-[#C6A66B]/20"
+                      variant="primary"
+                      size="lg"
+                      className="w-full sm:w-auto"
                     >
                       <Send className="w-4 h-4" />
                       <span>{lang === "ar" ? "إرسال الاستفسار" : "Send Inquiry"}</span>
-                    </button>
+                    </Button>
 
                     <a
                       href={getWhatsAppContactUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full sm:w-auto px-6 py-3 rounded-full border border-[var(--border-subtle)] hover:border-[#C6A66B]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs inline-flex items-center justify-center gap-2 transition-colors"
+                      className="w-full sm:w-auto px-6 py-3 rounded-full border border-[var(--border-subtle)] hover:border-[#C6A66B]/50 hover:bg-[var(--accent-gold-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.97]"
                     >
                       <MessageCircle className="w-4 h-4 text-[#C6A66B]" />
                       <span>{lang === "ar" ? "أو تحدث مباشرة في واتساب" : "Or Chat Directly on WhatsApp"}</span>
@@ -326,7 +330,7 @@ export function ContactPage() {
                   </div>
                 </form>
               )}
-            </div>
+            </SpotlightCard>
           </div>
         </div>
       </Container>

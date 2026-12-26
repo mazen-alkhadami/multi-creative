@@ -1,11 +1,15 @@
 "use client";
 
 import React from "react";
-import { Container, SectionHeader } from "@/components/ui";
+import { motion, useReducedMotion } from "framer-motion";
+import { Container, SectionHeader, Reveal, SpotlightCard } from "@/components/ui";
 import { useLanguage } from "@/hooks";
+import { cn } from "@/lib/utils";
 
 export function ProcessSection() {
   const { lang } = useLanguage();
+  const isArabic = lang === "ar";
+  const shouldReduceMotion = useReducedMotion();
 
   const steps = [
     {
@@ -43,41 +47,71 @@ export function ProcessSection() {
   ];
 
   return (
-    <section className="py-20 md:py-32 border-t border-[var(--border-subtle)] relative transition-colors">
+    <section className="py-20 md:py-32 border-t border-[var(--border-subtle)] relative transition-colors overflow-hidden">
       <Container>
-        <SectionHeader
-          badge={lang === "ar" ? "طريقة العمل" : "OUR PROCESS"}
-          title={
-            lang === "ar"
-              ? "خطوات واضحة ومباشرة لتنفيذ طلبك"
-              : "Clear & Direct Steps to Bring Your Project to Life"
-          }
-          subtitle={
-            lang === "ar"
-              ? "نحرص على الوضوح في كل مرحلة، من أول تواصل وحتى تسليم العمل النهائي بجودة ترضيك."
-              : "We prioritize clarity and precision at every stage, from first consultation to final delivery."
-          }
-        />
+        <Reveal>
+          <SectionHeader
+            badge={isArabic ? "طريقة العمل" : "OUR PROCESS"}
+            title={
+              isArabic
+                ? "خطوات واضحة ومباشرة لتنفيذ طلبك"
+                : "Clear & Direct Steps to Bring Your Project to Life"
+            }
+            subtitle={
+              isArabic
+                ? "نحرص على الوضوح في كل مرحلة، من أول تواصل وحتى تسليم العمل النهائي بجودة ترضيك."
+                : "We prioritize clarity and precision at every stage, from first consultation to final delivery."
+            }
+          />
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {steps.map((step) => (
-            <div
-              key={step.number}
-              className="relative p-6 sm:p-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#C6A66B]/40 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
-            >
-              <div>
-                <span className="font-mono text-3xl sm:text-4xl font-black text-[#C6A66B] mb-4 block">
-                  {step.number}
-                </span>
-                <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)] mb-2">
-                  {step.title[lang]}
-                </h3>
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {step.desc[lang]}
-                </p>
-              </div>
-            </div>
-          ))}
+        <div className="relative">
+          {/* Animated Desktop Connecting Gold Progress Line */}
+          <div
+            className="hidden lg:block absolute top-11 inset-x-12 h-px bg-[var(--border-subtle)]"
+            aria-hidden="true"
+          >
+            <motion.div
+              initial={shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.9, ease: "easeOut" }}
+              className={cn(
+                "h-full w-full bg-gradient-to-r from-[#C6A66B]/40 via-[#C6A66B] to-[#C6A66B]/40",
+                isArabic ? "origin-right" : "origin-left"
+              )}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-7 relative z-10">
+            {steps.map((step, idx) => (
+              <Reveal key={step.number} delay={idx * 0.1}>
+                <div className="flex flex-col h-full">
+                  {/* Timeline Step Node */}
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="w-11 h-11 rounded-full border border-[#C6A66B]/50 bg-[var(--bg-surface)] flex items-center justify-center shadow-[0_0_20px_rgba(198,166,107,0.14)] shrink-0">
+                      <span className="font-mono text-sm font-black text-[#C6A66B]">
+                        {step.number}
+                      </span>
+                    </div>
+                    <div className="h-px flex-1 bg-[var(--border-subtle)] lg:hidden" />
+                  </div>
+
+                  {/* Step Card */}
+                  <SpotlightCard className="flex-1 p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-base sm:text-lg font-bold text-[var(--text-primary)] mb-2.5 group-hover:text-[#C6A66B] transition-colors">
+                        {step.title[lang]}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                        {step.desc[lang]}
+                      </p>
+                    </div>
+                  </SpotlightCard>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </Container>
     </section>

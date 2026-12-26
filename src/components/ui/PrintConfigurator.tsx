@@ -351,7 +351,7 @@ export function PrintConfigurator() {
                 href={generateWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-xs sm:text-sm transition-all shadow-lg shadow-[#C6A66B]/20 hover:scale-105 active:scale-95"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-xs sm:text-sm transition-[transform,background-color,box-shadow] duration-200 shadow-lg shadow-[#C6A66B]/20 hover:-translate-y-0.5 active:scale-[0.97]"
               >
                 <MessageSquare className="w-4 h-4 text-[#111111]" />
                 <span>{lang === "ar" ? "إرسال المواصفة عبر واتساب" : "Send Spec via WhatsApp"}</span>
@@ -359,7 +359,7 @@ export function PrintConfigurator() {
 
               <Link
                 href="/request-project"
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-[var(--border-subtle)] hover:border-[#C6A66B]/40 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full border border-[var(--border-subtle)] hover:border-[#C6A66B]/45 hover:bg-[var(--accent-gold-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs transition-colors active:scale-[0.97]"
               >
                 <span>{lang === "ar" ? "أو انتقل لنموذج طلب خدمة شامل" : "Or Go to General Service Form"}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />

@@ -1,5 +1,6 @@
 import {
   HeroSection,
+  MarqueeStrip,
   MeetTheTeamSection,
   ServicesShowcaseSection,
   CoreCapabilitiesSection,
@@ -14,6 +15,7 @@ export default function Home() {
   return (
     <>
       <HeroSection />
+      <MarqueeStrip />
       <MeetTheTeamSection />
       <ServicesShowcaseSection />
       <CoreCapabilitiesSection />

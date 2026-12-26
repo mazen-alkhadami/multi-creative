@@ -235,7 +235,7 @@ export function SmartProjectBrief() {
             <button
               type="button"
               onClick={handleNextStep1}
-              className="px-6 py-3 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm inline-flex items-center gap-2 transition-all shadow-lg shadow-[#C6A66B]/20"
+              className="px-6 py-3 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm inline-flex items-center gap-2 transition-[transform,background-color,box-shadow] duration-200 shadow-lg shadow-[#C6A66B]/20 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer"
             >
               <span>{lang === "ar" ? "المتابعة لمعلومات التواصل" : "Continue to Contact Info"}</span>
               {lang === "ar" ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
@@ -292,14 +292,14 @@ export function SmartProjectBrief() {
             <button
               type="button"
               onClick={() => setCurrentStep(1)}
-              className="px-5 py-2.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-medium)] text-sm transition-all"
+              className="px-5 py-2.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#C6A66B]/45 hover:bg-[var(--accent-gold-subtle)] text-sm transition-colors active:scale-[0.97] cursor-pointer"
             >
               {lang === "ar" ? "رجوع" : "Back"}
             </button>
             <button
               type="button"
               onClick={handleNextStep2}
-              className="px-6 py-3 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm inline-flex items-center gap-2 transition-all shadow-lg shadow-[#C6A66B]/20"
+              className="px-6 py-3 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm inline-flex items-center gap-2 transition-[transform,background-color,box-shadow] duration-200 shadow-lg shadow-[#C6A66B]/20 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer"
             >
               <span>{lang === "ar" ? "مراجعة ملخص الطلب" : "Review Request Summary"}</span>
               {lang === "ar" ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
@@ -383,7 +383,7 @@ export function SmartProjectBrief() {
             <button
               type="button"
               onClick={() => setCurrentStep(2)}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm transition-all"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#C6A66B]/45 hover:bg-[var(--accent-gold-subtle)] text-sm transition-colors active:scale-[0.97] cursor-pointer"
             >
               {lang === "ar" ? "تعديل البيانات" : "Edit Details"}
             </button>
@@ -392,7 +392,7 @@ export function SmartProjectBrief() {
               href={generateWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm inline-flex items-center justify-center gap-2.5 transition-all shadow-xl shadow-[#C6A66B]/25 hover:scale-105 active:scale-95"
+              className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#C6A66B] hover:bg-[#D8BC84] text-[#111111] font-bold text-sm inline-flex items-center justify-center gap-2.5 transition-[transform,background-color,box-shadow] duration-200 shadow-xl shadow-[#C6A66B]/25 hover:-translate-y-0.5 active:scale-[0.97]"
             >
               <MessageCircle className="w-5 h-5 text-[#111111]" />
               <span>{lang === "ar" ? "إرسال الطلب عبر واتساب الآن" : "Submit Request via WhatsApp Now"}</span>

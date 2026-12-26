@@ -52,6 +52,7 @@ export interface InitialServiceData {
   gallery?: ServiceGalleryItem[] | null;
   is_visible: boolean;
   sort_order: number;
+  display_mode?: "case_study" | "slider";
   projects?: Array<{
     id: string;
     slug: string;
@@ -86,6 +87,15 @@ export function ServiceForm({ serviceId, initialData }: ServiceFormProps) {
   const [number, setNumber] = useState(initialData.number || "01");
   const [sortOrder, setSortOrder] = useState<number>(initialData.sort_order ?? 1);
   const [isVisible, setIsVisible] = useState<boolean>(initialData.is_visible ?? true);
+  const [displayMode, setDisplayMode] = useState<"case_study" | "slider">(
+    initialData.display_mode === "slider"
+      ? "slider"
+      : initialData.display_mode === "case_study"
+      ? "case_study"
+      : ["graphic-design", "printing-services", "promotional-gifts"].includes(initialData.slug)
+      ? "slider"
+      : "case_study"
+  );
   const [taglineAr, setTaglineAr] = useState(initialData.tagline_ar || "");
   const [taglineEn, setTaglineEn] = useState(initialData.tagline_en || "");
 
@@ -289,6 +299,7 @@ export function ServiceForm({ serviceId, initialData }: ServiceFormProps) {
         gallery: gallery,
         is_visible: isVisible,
         sort_order: Number(sortOrder) || 1,
+        display_mode: displayMode,
       };
 
       const res = await fetch(`/api/admin/services/${serviceId}`, {
@@ -646,6 +657,76 @@ export function ServiceForm({ serviceId, initialData }: ServiceFormProps) {
                           isVisible ? (isArabic ? "-translate-x-6" : "translate-x-6") : (isArabic ? "-translate-x-1" : "translate-x-1")
                         }`}
                       />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Portfolio Display Mode Selector */}
+                <div className="space-y-2 md:col-span-2">
+                  <label className="block text-xs font-bold text-[var(--text-secondary)]">
+                    {isArabic
+                      ? "نمط عرض المشاريع في معرض الأعمال (/portfolio)"
+                      : "Portfolio Display Mode (/portfolio)"}
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setDisplayMode("case_study")}
+                      className={`p-4 rounded-2xl border text-start transition-all cursor-pointer flex items-start gap-3 ${
+                        displayMode === "case_study"
+                          ? "bg-[#C6A66B]/15 border-[#C6A66B]/60 shadow-sm"
+                          : "bg-[var(--bg-canvas)] border-[var(--border-subtle)] hover:border-[#C6A66B]/30"
+                      }`}
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                          displayMode === "case_study"
+                            ? "bg-[#C6A66B] text-[#111111] border-[#C6A66B]"
+                            : "bg-[var(--bg-surface)] text-[#C6A66B] border-[var(--border-subtle)]"
+                        }`}
+                      >
+                        <FileText size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[var(--text-primary)]">
+                          {isArabic ? "صفحة مشروع كاملة (Case Study)" : "Case Study Page"}
+                        </div>
+                        <p className="text-[11px] text-[var(--text-tertiary)] mt-1 leading-relaxed">
+                          {isArabic
+                            ? "للبرمجيات والمواقع — يفتح صفحة تفاصيل المشروع الكاملة"
+                            : "For software & websites — opens full project detail page"}
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDisplayMode("slider")}
+                      className={`p-4 rounded-2xl border text-start transition-all cursor-pointer flex items-start gap-3 ${
+                        displayMode === "slider"
+                          ? "bg-[#C6A66B]/15 border-[#C6A66B]/60 shadow-sm"
+                          : "bg-[var(--bg-canvas)] border-[var(--border-subtle)] hover:border-[#C6A66B]/30"
+                      }`}
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                          displayMode === "slider"
+                            ? "bg-[#C6A66B] text-[#111111] border-[#C6A66B]"
+                            : "bg-[var(--bg-surface)] text-[#C6A66B] border-[var(--border-subtle)]"
+                        }`}
+                      >
+                        <ImageIcon size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[var(--text-primary)]">
+                          {isArabic ? "سلايدر بصري للصور (Visual Slider)" : "Visual Slider"}
+                        </div>
+                        <p className="text-[11px] text-[var(--text-tertiary)] mt-1 leading-relaxed">
+                          {isArabic
+                            ? "للهويات والتصميم والطباعة والهدايا — يعرض الصور في سلايدر ومكبّر شاشة كاملة"
+                            : "For branding, design, print & gifts — renders interactive image slider & lightbox"}
+                        </p>
+                      </div>
                     </button>
                   </div>
                 </div>

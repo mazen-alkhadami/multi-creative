@@ -33,6 +33,7 @@ interface ServiceOption {
   number: string;
   title_ar: string;
   title_en: string;
+  display_mode?: "case_study" | "slider";
 }
 
 interface DeliverableItem {
@@ -994,6 +995,39 @@ export function ProjectForm({ mode, projectId, initialData }: ProjectFormProps) 
                         </option>
                       ))}
                     </select>
+
+                    {/* Live Display Mode Hint based on selected Primary Service */}
+                    {(() => {
+                      const selectedService = servicesList.find((s) => s.id === primaryServiceId);
+                      if (!selectedService) return null;
+                      const mode =
+                        selectedService.display_mode ||
+                        (["graphic-design", "printing-services", "promotional-gifts"].includes(
+                          selectedService.slug
+                        )
+                          ? "slider"
+                          : "case_study");
+                      return (
+                        <div
+                          className={`mt-2.5 p-3 rounded-xl border text-[11px] leading-relaxed flex items-start gap-2 ${
+                            mode === "slider"
+                              ? "bg-[#C6A66B]/10 border-[#C6A66B]/35 text-[#D8BC84]"
+                              : "bg-sky-500/10 border-sky-500/30 text-sky-300"
+                          }`}
+                        >
+                          <Sparkles size={14} className="shrink-0 mt-0.5" />
+                          <span>
+                            {mode === "slider"
+                              ? isArabic
+                                ? "سيُعرض هذا العمل تلقائياً في السلايدر البصري — ارفع صورة الغلاف وصور المعرض ليتم عرضها كسلايدات."
+                                : "This project will automatically appear in the Visual Slider — upload a cover image and gallery images to display as slides."
+                              : isArabic
+                              ? "سيُعرض كصفحة مشروع وتفاصيل كاملة."
+                              : "Will be displayed as a full Case Study & project detail page."}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Additional Services */}

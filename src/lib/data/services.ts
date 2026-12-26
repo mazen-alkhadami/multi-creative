@@ -1,11 +1,28 @@
 import { createClient as createBrowserClient } from "@/lib/supabase/client";
-import { servicesData, ServiceItem } from "@/data/servicesData";
+import { servicesData, ServiceItem, ServiceDisplayMode } from "@/data/servicesData";
 import { ExtendedPortfolioItem, transformDbProjectToItem } from "@/lib/data/projects";
+
+const DEFAULT_SLIDER_SLUGS = new Set([
+  "graphic-design",
+  "printing-services",
+  "promotional-gifts",
+]);
+
+export function resolveServiceDisplayMode(
+  slug: string,
+  dbMode?: string | null
+): ServiceDisplayMode {
+  if (dbMode === "slider" || dbMode === "case_study") {
+    return dbMode;
+  }
+  return DEFAULT_SLIDER_SLUGS.has(slug) ? "slider" : "case_study";
+}
 
 export interface DbService {
   id: string;
   slug: string;
   number: string;
+  display_mode?: ServiceDisplayMode | null;
   title_ar: string;
   title_en: string;
   tagline_ar?: string | null;
@@ -45,6 +62,7 @@ export function transformDbServiceToItem(db: DbService): ServiceItem {
   return {
     slug: db.slug,
     number: db.number || "01",
+    display_mode: resolveServiceDisplayMode(db.slug, db.display_mode),
     title: { ar: db.title_ar, en: db.title_en },
     tagline: { ar: db.tagline_ar || "", en: db.tagline_en || "" },
     shortDescription: { ar: db.short_description_ar, en: db.short_description_en },

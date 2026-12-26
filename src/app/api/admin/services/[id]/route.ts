@@ -127,6 +127,7 @@ export async function PATCH(
       gallery,
       is_visible,
       sort_order,
+      display_mode,
     } = body || {};
 
     const supabaseAdmin = createAdminClient();
@@ -159,6 +160,9 @@ export async function PATCH(
     if (Array.isArray(gallery)) updates.gallery = gallery;
     if (typeof is_visible === "boolean") updates.is_visible = is_visible;
     if (typeof sort_order === "number") updates.sort_order = sort_order;
+    if (display_mode === "case_study" || display_mode === "slider") {
+      updates.display_mode = display_mode;
+    }
 
     // Check if ID is UUID or slug
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -180,6 +184,7 @@ export async function PATCH(
     // Revalidate public routes
     try {
       revalidatePath("/services");
+      revalidatePath("/portfolio");
       revalidatePath("/");
       if (updatedService?.slug) {
         revalidatePath(`/services/${updatedService.slug}`);

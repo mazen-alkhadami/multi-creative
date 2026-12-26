@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Container, Badge, Button, Lightbox } from "@/components/ui";
+import { Container, Badge, Button, Lightbox, SpotlightCard } from "@/components/ui";
 import { servicesData, ServiceItem } from "@/data/servicesData";
 import { getPublicServices } from "@/lib/data/services";
 import { useTranslation, useLanguage } from "@/hooks";
@@ -72,10 +72,10 @@ export default function ServicesPage() {
         {/* Services List - 7 Complete Disciplines */}
         <div className="space-y-12 mb-24">
           {services.map((service, idx) => (
-            <div
+            <SpotlightCard
               key={service.slug}
               id={service.slug}
-              className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10 transition-all duration-300 hover:border-[#C6A66B]/40 group"
+              className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-10 group"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 {/* Visual Preview with Lightbox Trigger */}
@@ -93,7 +93,7 @@ export default function ServicesPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenLightbox(idx)}
-                    className="absolute bottom-4 end-4 p-2.5 rounded-full bg-black/60 backdrop-blur-md text-white hover:bg-[#C6A66B] hover:text-[#111111] border border-white/20 transition-all duration-200"
+                    className="absolute bottom-4 end-4 p-2.5 rounded-full bg-black/75 text-white hover:bg-[#C6A66B] hover:text-[#111111] border border-white/20 transition-[transform,background-color,color] duration-200 hover:scale-105 active:scale-95 cursor-pointer"
                     aria-label={`Inspect ${service.title[lang]}`}
                     title={lang === "ar" ? "معاينة مكبرة" : "Inspect Lightbox"}
                   >
@@ -159,7 +159,7 @@ export default function ServicesPage() {
                   </div>
                 </div>
               </div>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
 

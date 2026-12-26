@@ -1,5 +1,5 @@
 // MULTI CREATIVES — Service Worker (PWA Offline Caching)
-const CACHE_NAME = 'mc-cache-v1';
+const CACHE_NAME = 'mc-cache-v2';
 
 const STATIC_PRECACHE = [
   '/',

@@ -1,8 +1,22 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Search, X, ArrowUpRight, BookOpen, Briefcase, FileText, HelpCircle, Layers } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Search,
+  X,
+  ArrowUpRight,
+  BookOpen,
+  Briefcase,
+  FileText,
+  HelpCircle,
+  Layers,
+  Calculator,
+  Printer,
+  FileEdit,
+  Compass,
+} from "lucide-react";
 import { servicesData } from "@/data/servicesData";
 import { getPublicProjects, ExtendedPortfolioItem } from "@/lib/data/projects";
 import { blogPosts } from "@/data/blogData";
@@ -15,10 +29,44 @@ export interface SearchModalProps {
   onClose: () => void;
 }
 
+type SearchCategory = "page" | "tool" | "service" | "portfolio" | "blog" | "faq";
+
+interface SearchResultItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: SearchCategory;
+  url: string;
+}
+
+function HighlightMatch({ text, query }: { text: string; query: string }) {
+  const q = query.trim();
+  if (!q) return <>{text}</>;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return <>{text}</>;
+
+  const before = text.slice(0, idx);
+  const match = text.slice(idx, idx + q.length);
+  const after = text.slice(idx + q.length);
+
+  return (
+    <>
+      {before}
+      <mark className="bg-[#C6A66B]/25 text-[#C6A66B] rounded px-0.5 font-bold">
+        {match}
+      </mark>
+      {after}
+    </>
+  );
+}
+
 export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const router = useRouter();
   const { lang } = useLanguage();
+  const isArabic = lang === "ar";
+
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const [publishedProjects, setPublishedProjects] = useState<ExtendedPortfolioItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -37,10 +85,9 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     };
   }, [isOpen]);
 
-  // Focus input and lock scroll upon open
   useEffect(() => {
     if (isOpen) {
-      const timer = setTimeout(() => inputRef.current?.focus(), 50);
+      const timer = setTimeout(() => inputRef.current?.focus(), 60);
       document.body.style.overflow = "hidden";
       return () => {
         clearTimeout(timer);
@@ -49,32 +96,93 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   }, [isOpen]);
 
-  // Global keyboard shortcut (Cmd+K / Ctrl+K / Escape)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        setQuery("");
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  const staticPages: SearchResultItem[] = useMemo(
+    () => [
+      {
+        id: "page-about",
+        title: isArabic ? "من نحن — MULTI CREATIVES" : "About MULTI CREATIVES",
+        subtitle: isArabic ? "فلسفة العمل والرؤية والرسالة" : "Practice philosophy, vision & craft",
+        category: "page",
+        url: "/about",
+      },
+      {
+        id: "page-services",
+        title: isArabic ? "جميع الخدمات السبع" : "All 7 Core Services",
+        subtitle: isArabic ? "استعراض التخصصات التقنية والإبداعية" : "Explore all creative & engineering disciplines",
+        category: "page",
+        url: "/services",
+      },
+      {
+        id: "page-portfolio",
+        title: isArabic ? "معرض الأعمال ودراسات الحالة" : "Portfolio & Case Studies",
+        subtitle: isArabic ? "استعراض المشاريع المنجزة" : "Browse published projects",
+        category: "page",
+        url: "/portfolio",
+      },
+      {
+        id: "page-contact",
+        title: isArabic ? "تواصل معنا" : "Contact Us",
+        subtitle: isArabic ? "واتساب والبريد الإلكتروني ونموذج التواصل" : "WhatsApp, email & inquiry form",
+        category: "page",
+        url: "/contact",
+      },
+    ],
+    [isArabic]
+  );
 
-  // Index search results
-  const searchResults = useMemo(() => {
+  const interactiveTools: SearchResultItem[] = useMemo(
+    () => [
+      {
+        id: "tool-request",
+        title: isArabic ? "طلب خدمة مباشرة" : "Request a Service",
+        subtitle: isArabic ? "نموذج موجز المشروع وإرسال عبر واتساب" : "Guided project brief & WhatsApp dispatch",
+        category: "tool",
+        url: "/request-project",
+      },
+      {
+        id: "tool-quote",
+        title: isArabic ? "مقدّر نطاق العمل" : "Scope Estimator",
+        subtitle: isArabic ? "حساب نطاق المشروع والجدول الزمني" : "Estimate timeline and deliverables",
+        category: "tool",
+        url: "/quote-builder",
+      },
+      {
+        id: "tool-print",
+        title: isArabic ? "حاسبة مواصفات الطباعة" : "Print Configurator",
+        subtitle: isArabic ? "اختيار الخامات والمقاسات والتشطيبات" : "Configure paper, finishes & quantities",
+        category: "tool",
+        url: "/print-configurator",
+      },
+    ],
+    [isArabic]
+  );
+
+  const searchResults = useMemo<SearchResultItem[]>(() => {
     const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return [];
+    if (!trimmed) {
+      return [...interactiveTools, ...staticPages.slice(0, 2)];
+    }
 
-    const results: Array<{
-      id: string;
-      title: string;
-      subtitle: string;
-      category: "service" | "portfolio" | "blog" | "faq";
-      url: string;
-    }> = [];
+    const results: SearchResultItem[] = [];
 
-    // Search Services
+    staticPages.forEach((p) => {
+      if (
+        p.title.toLowerCase().includes(trimmed) ||
+        p.subtitle.toLowerCase().includes(trimmed)
+      ) {
+        results.push(p);
+      }
+    });
+
+    interactiveTools.forEach((t) => {
+      if (
+        t.title.toLowerCase().includes(trimmed) ||
+        t.subtitle.toLowerCase().includes(trimmed)
+      ) {
+        results.push(t);
+      }
+    });
+
     servicesData.forEach((s) => {
       if (
         s.title.ar.toLowerCase().includes(trimmed) ||
@@ -92,7 +200,6 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       }
     });
 
-    // Search Published Portfolio Projects
     publishedProjects.forEach((p) => {
       if (
         p.title.ar.toLowerCase().includes(trimmed) ||
@@ -113,15 +220,12 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       }
     });
 
-    // Search Blog
     blogPosts.forEach((b) => {
       if (
         b.title.ar.toLowerCase().includes(trimmed) ||
         b.title.en.toLowerCase().includes(trimmed) ||
         b.summary.ar.toLowerCase().includes(trimmed) ||
-        b.summary.en.toLowerCase().includes(trimmed) ||
-        b.category.ar.toLowerCase().includes(trimmed) ||
-        b.category.en.toLowerCase().includes(trimmed)
+        b.summary.en.toLowerCase().includes(trimmed)
       ) {
         results.push({
           id: `blog-${b.slug}`,
@@ -133,7 +237,6 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       }
     });
 
-    // Search FAQ
     faqData.forEach((f) => {
       if (
         f.question.ar.toLowerCase().includes(trimmed) ||
@@ -151,24 +254,55 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
       }
     });
 
-    return results.slice(0, 10);
-  }, [query, lang, publishedProjects]);
+    return results.slice(0, 12);
+  }, [query, lang, publishedProjects, staticPages, interactiveTools]);
 
-  if (!isOpen) return null;
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setQuery("");
+    setActiveIndex(0);
     onClose();
-  };
+  }, [onClose]);
 
-  const handleSelect = (url: string) => {
-    setQuery("");
-    onClose();
-    router.push(url);
-  };
+  const handleSelect = useCallback(
+    (url: string) => {
+      setQuery("");
+      setActiveIndex(0);
+      onClose();
+      router.push(url);
+    },
+    [onClose, router]
+  );
 
-  const getCategoryIcon = (cat: string) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+      } else if (e.key === "ArrowDown" && searchResults.length > 0) {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % searchResults.length);
+      } else if (e.key === "ArrowUp" && searchResults.length > 0) {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev - 1 + searchResults.length) % searchResults.length);
+      } else if (e.key === "Enter" && searchResults[activeIndex]) {
+        e.preventDefault();
+        handleSelect(searchResults[activeIndex].url);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, searchResults, activeIndex, handleClose, handleSelect]);
+
+  const getCategoryIcon = (cat: SearchCategory, id?: string) => {
+    if (cat === "tool") {
+      if (id === "tool-quote") return <Calculator className="w-4 h-4 text-[#C6A66B]" />;
+      if (id === "tool-print") return <Printer className="w-4 h-4 text-[#C6A66B]" />;
+      return <FileEdit className="w-4 h-4 text-[#C6A66B]" />;
+    }
     switch (cat) {
+      case "page":
+        return <Compass className="w-4 h-4 text-[#C6A66B]" />;
       case "service":
         return <Layers className="w-4 h-4 text-[#C6A66B]" />;
       case "portfolio":
@@ -182,140 +316,183 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   };
 
-  const getCategoryLabel = (cat: string) => {
+  const getCategoryLabel = (cat: SearchCategory) => {
     switch (cat) {
+      case "page":
+        return isArabic ? "صفحة" : "Page";
+      case "tool":
+        return isArabic ? "أداة تفاعلية" : "Tool";
       case "service":
-        return lang === "ar" ? "خدمة" : "Service";
+        return isArabic ? "خدمة" : "Service";
       case "portfolio":
-        return lang === "ar" ? "مشروع" : "Case Study";
+        return isArabic ? "مشروع" : "Project";
       case "blog":
-        return lang === "ar" ? "مقال" : "Article";
+        return isArabic ? "مقال" : "Article";
       case "faq":
-        return lang === "ar" ? "سؤال شائع" : "FAQ";
-      default:
-        return "";
+        return isArabic ? "سؤال شائع" : "FAQ";
     }
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Global Search"
-      className="fixed inset-0 z-[120] flex items-start justify-center pt-20 px-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={handleClose}
-    >
-      <div
-        className="w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl overflow-hidden flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
-          <Search className="w-5 h-5 text-[#C6A66B] shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              lang === "ar"
-                ? "ابحث في الخدمات، المشاريع، المقالات، والأسئلة الشائعة..."
-                : "Search services, case studies, articles, and FAQs..."
-            }
-            className="flex-1 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] text-sm focus:outline-none"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            >
-              {lang === "ar" ? "مسح" : "Clear"}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleClose}
-            className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            aria-label="Close"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command Palette Search"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-[120] flex items-start justify-center pt-16 sm:pt-20 px-4 bg-black/80 backdrop-blur-md"
+          onClick={handleClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-2xl rounded-2xl border border-[#C6A66B]/30 bg-[var(--bg-surface)] shadow-2xl overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+            {/* Input Bar */}
+            <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]">
+              <Search className="w-5 h-5 text-[#C6A66B] shrink-0" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
+                placeholder={
+                  isArabic
+                    ? "ابحث في الصفحات، الخدمات، المشاريع، والأدوات..."
+                    : "Search pages, services, portfolio, and tools..."
+                }
+                className="flex-1 bg-transparent border-none text-[var(--text-primary)] placeholder-[var(--text-muted)] text-sm focus:outline-none min-w-0"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setActiveIndex(0);
+                  }}
+                  className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
+                >
+                  {isArabic ? "مسح" : "Clear"}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleClose}
+                className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-        {/* Results Container */}
-        <div className="max-h-[60vh] overflow-y-auto p-4 space-y-2">
-          {query.trim() === "" ? (
-            <div className="p-8 text-center text-xs text-[var(--text-muted)] space-y-2">
-              <p>
-                {lang === "ar"
-                  ? "ابدأ بكتابة اسم الخدمة (مثل: مواقع، تطبيقات، أنظمة، طباعة)، أو عنوان المقال."
-                  : "Type to query services, software architecture, case studies, or FAQs."}
-              </p>
-              <div className="flex items-center justify-center gap-2 pt-2">
-                <span className="px-2 py-1 rounded bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] font-mono text-[10px]">
-                  Next.js 16
+            {/* Results List */}
+            <div className="max-h-[60vh] overflow-y-auto p-3 space-y-1">
+              {query.trim() === "" && (
+                <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#C6A66B]">
+                  {isArabic ? "اختصارات سريعة" : "Quick Actions"}
+                </div>
+              )}
+
+              {searchResults.length > 0 ? (
+                searchResults.map((result, idx) => {
+                  const isSelected = idx === activeIndex;
+                  return (
+                    <button
+                      key={result.id}
+                      type="button"
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => handleSelect(result.url)}
+                      className={cn(
+                        "w-full p-3 rounded-xl border text-start flex items-center justify-between gap-4 transition-all cursor-pointer",
+                        isSelected
+                          ? "border-[#C6A66B]/45 bg-[var(--bg-surface-elevated)]"
+                          : "border-transparent hover:bg-[var(--bg-surface-elevated)]/60"
+                      )}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={cn(
+                            "p-2 rounded-lg border shrink-0 transition-colors",
+                            isSelected
+                              ? "bg-[#C6A66B]/15 border-[#C6A66B]/40"
+                              : "bg-[var(--bg-surface-elevated)] border-[var(--border-subtle)]"
+                          )}
+                        >
+                          {getCategoryIcon(result.category, result.id)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#C6A66B]">
+                              {getCategoryLabel(result.category)}
+                            </span>
+                          </div>
+                          <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                            <HighlightMatch text={result.title} query={query} />
+                          </div>
+                          <div className="text-xs text-[var(--text-muted)] truncate">
+                            <HighlightMatch text={result.subtitle} query={query} />
+                          </div>
+                        </div>
+                      </div>
+
+                      <ArrowUpRight
+                        className={cn(
+                          "w-4 h-4 shrink-0 transition-colors",
+                          isSelected ? "text-[#C6A66B]" : "text-[var(--text-muted)]",
+                          isArabic && "rotate-[-90deg]"
+                        )}
+                      />
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="p-8 text-center text-xs text-[var(--text-muted)]">
+                  {isArabic
+                    ? `لم يتم العثور على أي نتائج مطابقة لـ "${query}"`
+                    : `No results found matching "${query}"`}
+                </div>
+              )}
+            </div>
+
+            {/* Footer Keyboard Hints */}
+            <div className="px-5 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+              <div className="flex items-center gap-3">
+                <span>
+                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px]">
+                    ↑↓
+                  </kbd>{" "}
+                  {isArabic ? "للتنقل" : "Navigate"}
                 </span>
-                <span className="px-2 py-1 rounded bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] font-mono text-[10px]">
-                  {lang === "ar" ? "الذكاء الاصطناعي" : "AI"}
+                <span>
+                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px]">
+                    ↵
+                  </kbd>{" "}
+                  {isArabic ? "للفتح" : "Open"}
                 </span>
-                <span className="px-2 py-1 rounded bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] font-mono text-[10px]">
-                  {lang === "ar" ? "الطباعة الفاخرة" : "Packaging"}
+                <span>
+                  <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px]">
+                    ESC
+                  </kbd>{" "}
+                  {isArabic ? "للإغلاق" : "Close"}
                 </span>
               </div>
+              <span className="font-mono text-[10px] text-[#C6A66B]">
+                MULTI CREATIVES
+              </span>
             </div>
-          ) : searchResults.length > 0 ? (
-            searchResults.map((result) => (
-              <button
-                key={result.id}
-                type="button"
-                onClick={() => handleSelect(result.url)}
-                className="w-full p-3.5 rounded-xl border border-transparent hover:border-[#C6A66B]/30 hover:bg-[var(--bg-surface-elevated)] text-start flex items-center justify-between gap-4 transition-all group"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-lg bg-[var(--bg-surface-elevated)] group-hover:bg-[#C6A66B]/10 border border-[var(--border-subtle)] shrink-0">
-                    {getCategoryIcon(result.category)}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#C6A66B]">
-                        {getCategoryLabel(result.category)}
-                      </span>
-                    </div>
-                    <div className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[#C6A66B] transition-colors truncate">
-                      {result.title}
-                    </div>
-                    <div className="text-xs text-[var(--text-muted)] truncate">
-                      {result.subtitle}
-                    </div>
-                  </div>
-                </div>
-
-                <ArrowUpRight className={cn("w-4 h-4 text-[var(--text-muted)] group-hover:text-[#C6A66B] shrink-0", lang === "ar" && "rotate-[-90deg]")} />
-              </button>
-            ))
-          ) : (
-            <div className="p-8 text-center text-xs text-[var(--text-muted)]">
-              {lang === "ar"
-                ? `لم يتم العثور على أي نتائج مطابقة لـ "${query}"`
-                : `No results found matching "${query}"`}
-            </div>
-          )}
-        </div>
-
-        {/* Footer Shortcut Bar */}
-        <div className="px-5 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-          <div className="flex items-center gap-3">
-            <span>
-              <kbd className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] font-mono text-[10px]">
-                ESC
-              </kbd>{" "}
-              {lang === "ar" ? "للإغلاق" : "to close"}
-            </span>
-          </div>
-          <span className="font-mono text-[10px] text-[#C6A66B]">MULTI CREATIVES INDEX</span>
-        </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

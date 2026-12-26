@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { X, Send, Sparkles, ArrowUpRight, Bot } from "lucide-react";
+import { Magnetic } from "@/components/ui/Magnetic";
 import { useLanguage } from "@/hooks";
 import { AiAssistantService } from "@/services/aiAssistantService";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ function createMessageId(prefix: string) {
 export function McAiAssistant() {
   const { lang } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
@@ -101,29 +103,44 @@ export function McAiAssistant() {
 
   return (
     <>
-      {/* Floating Trigger Button (Positioned above Floating WhatsApp Button) */}
-      <div className="fixed bottom-24 end-6 z-40">
-        {!isOpen && (
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="group px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-[var(--bg-surface-elevated)] border border-[#C6A66B]/40 hover:border-[#C6A66B] text-[var(--text-primary)] shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 flex items-center gap-2.5 font-bold text-xs"
-            aria-label={lang === "ar" ? "فتح المساعد الإرشادي MC" : "Open MC Assistant"}
+      {/* Docked Trigger Button */}
+      {!isOpen && (
+        <div className="relative flex items-center pointer-events-auto">
+          <div
+            className={`hidden md:inline-flex items-center absolute end-full me-3 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 pointer-events-none select-none shadow-lg border ${
+              hovered
+                ? "opacity-100 translate-x-0 bg-[var(--bg-surface-elevated)] text-[var(--accent-gold)] border-[#C6A66B]/45"
+                : "opacity-0 translate-x-2 rtl:-translate-x-2 bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]"
+            }`}
           >
-            <Bot className="w-4 h-4 text-[#C6A66B]" />
-            <span className="hidden sm:inline font-semibold tracking-wide text-[var(--accent-gold)]">
-              {lang === "ar" ? "مساعد MC" : "MC Assistant"}
-            </span>
-            <span className="w-2 h-2 rounded-full bg-[#C6A66B] animate-pulse" />
-          </button>
-        )}
-      </div>
+            <span>{lang === "ar" ? "مساعد MC الإرشادي" : "MC Assistant"}</span>
+            <span className="ms-2 w-1.5 h-1.5 rounded-full bg-[#C6A66B] animate-pulse" />
+          </div>
+
+          <Magnetic strength={0.22}>
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              className="relative w-12 h-12 md:w-[52px] md:h-[52px] rounded-full bg-[var(--bg-surface-elevated)]/95 backdrop-blur-md border border-[#C6A66B]/45 hover:border-[#C6A66B] text-[var(--text-primary)] shadow-lg md:shadow-xl transition-all duration-200 ease-out hover:scale-105 active:scale-95 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A66B]"
+              aria-label={lang === "ar" ? "فتح المساعد الإرشادي MC" : "Open MC Assistant"}
+            >
+              <Bot className="w-5 h-5 text-[#C6A66B]" />
+              <span
+                className="absolute -top-0.5 -end-0.5 w-3 h-3 rounded-full bg-[#C6A66B] border-2 border-[var(--bg-primary)] animate-pulse"
+                aria-hidden="true"
+              />
+            </button>
+          </Magnetic>
+        </div>
+      )}
 
       {/* Chat Window Panel */}
       {isOpen && (
         <div
           className={cn(
-            "fixed bottom-4 end-4 z-50 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[85vh] h-[580px] rounded-2xl border border-[#C6A66B]/30 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300 backdrop-blur-xl"
+            "pointer-events-auto fixed bottom-4 end-4 z-50 w-[calc(100vw-2rem)] sm:w-[420px] max-h-[85vh] h-[580px] rounded-2xl border border-[#C6A66B]/30 bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300 backdrop-blur-xl"
           )}
         >
           {/* Header */}

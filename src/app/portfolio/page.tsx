@@ -6,9 +6,16 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { Lightbox, LightboxItem } from "@/components/ui/Lightbox";
+import {
+  VisualProjectCard,
+  VisualDeckCarousel,
+} from "@/components/ui/VisualPortfolioSlider";
 import { PORTFOLIO_CATEGORIES } from "@/data/portfolioData";
+import { ServiceDisplayMode } from "@/data/servicesData";
 import { getPublicProjects, ExtendedPortfolioItem } from "@/lib/data/projects";
+import { getPublicServices } from "@/lib/data/services";
 import { useLanguage } from "@/hooks";
 import { ArrowUpRight, Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,19 +23,87 @@ import { cn } from "@/lib/utils";
 export default function PortfolioPage() {
   const { lang } = useLanguage();
   const [projects, setProjects] = useState<ExtendedPortfolioItem[]>([]);
+  const [serviceDisplayModes, setServiceDisplayModes] = useState<Record<string, ServiceDisplayMode>>({});
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentLightboxIndex, setCurrentLightboxIndex] = useState(0);
+  const [customLightboxSlides, setCustomLightboxSlides] = useState<LightboxItem[] | null>(null);
 
-  // Fetch live published projects from Supabase
+  const VISUAL_CATEGORIES = useMemo(
+    () => new Set(["branding-logos", "graphic-design", "printing", "printing-services", "promotional-gifts"]),
+    []
+  );
+
+  const VISUAL_KEYWORDS = useMemo(
+    () => [
+      "graphic",
+      "brand",
+      "logo",
+      "print",
+      "gift",
+      "جرافيك",
+      "تصميم",
+      "هوية",
+      "هويات",
+      "شعار",
+      "طباعة",
+      "هدايا",
+    ],
+    []
+  );
+
+  const resolveCategoryMode = (
+    slug: string,
+    categoryName?: { ar: string; en: string }
+  ): ServiceDisplayMode => {
+    const mappedSlug =
+      slug === "printing"
+        ? "printing-services"
+        : slug === "branding-logos"
+        ? "graphic-design"
+        : slug;
+    if (serviceDisplayModes[slug]) return serviceDisplayModes[slug];
+    if (serviceDisplayModes[mappedSlug]) return serviceDisplayModes[mappedSlug];
+    if (VISUAL_CATEGORIES.has(slug) || VISUAL_CATEGORIES.has(mappedSlug)) {
+      return "slider";
+    }
+    if (categoryName) {
+      const combined = `${categoryName.ar} ${categoryName.en}`.toLowerCase();
+      if (VISUAL_KEYWORDS.some((kw) => combined.includes(kw))) {
+        return "slider";
+      }
+    }
+    return "case_study";
+  };
+
+  const isPrimaryVisualItem = (item: ExtendedPortfolioItem) => {
+    return resolveCategoryMode(item.category, item.categoryName) === "slider";
+  };
+
+  const hasAnyVisualService = (item: ExtendedPortfolioItem) => {
+    if (isPrimaryVisualItem(item)) return true;
+    return Boolean(item.serviceSlugs?.some((s) => resolveCategoryMode(s) === "slider"));
+  };
+
+  // Fetch live published projects and service display modes from Supabase
   useEffect(() => {
     let isMounted = true;
     async function loadProjects() {
       try {
-        const liveProjects = await getPublicProjects();
+        const [liveProjects, liveServices] = await Promise.all([
+          getPublicProjects(),
+          getPublicServices(),
+        ]);
         if (isMounted) {
           setProjects(liveProjects);
+          const modeMap: Record<string, ServiceDisplayMode> = {};
+          liveServices.forEach((s) => {
+            if (s.display_mode === "slider" || s.display_mode === "case_study") {
+              modeMap[s.slug] = s.display_mode;
+            }
+          });
+          setServiceDisplayModes(modeMap);
         }
       } catch (err) {
         console.warn("[PortfolioPage] Error loading public projects:", err);
@@ -113,9 +188,27 @@ export default function PortfolioPage() {
   const openPreview = (index: number, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    setCustomLightboxSlides(null);
     setCurrentLightboxIndex(index);
     setLightboxOpen(true);
   };
+
+  const openVisualLightbox = (slides: LightboxItem[], startIndex: number) => {
+    setCustomLightboxSlides(slides);
+    setCurrentLightboxIndex(startIndex);
+    setLightboxOpen(true);
+  };
+
+  const isVisualFilterActive =
+    selectedCategory !== "all" &&
+    resolveCategoryMode(selectedCategory) === "slider" &&
+    filteredItems.length > 0;
+
+  const visualShowcaseItems = useMemo(
+    () => projects.filter(hasAnyVisualService),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [projects, serviceDisplayModes]
+  );
 
   return (
     <div className="py-12 md:py-20">
@@ -146,10 +239,10 @@ export default function PortfolioPage() {
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
                 className={cn(
-                  "px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer",
+                  "px-4 py-2 rounded-full text-xs font-semibold transition-[background-color,color,border-color,transform] duration-200 cursor-pointer active:scale-[0.97]",
                   isActive
                     ? "bg-[#C6A66B] text-[#111111] shadow-md shadow-[#C6A66B]/20 font-bold"
-                    : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)]"
+                    : "bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] hover:border-[#C6A66B]/40 border border-[var(--border-subtle)]"
                 )}
               >
                 {cat.name[lang]}
@@ -184,11 +277,52 @@ export default function PortfolioPage() {
             </p>
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-16">
-          {filteredItems.map((item, index) => (
-            <article
+        <>
+          {isVisualFilterActive ? (
+            <VisualDeckCarousel
+              items={filteredItems}
+              onOpenLightbox={openVisualLightbox}
+            />
+          ) : (
+            selectedCategory === "all" &&
+            visualShowcaseItems.length > 0 && (
+              <section className="mb-14">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div>
+                    <Badge variant="gold" size="sm" className="mb-2">
+                      {lang === "ar" ? "معرض بصري تفاعلي" : "Interactive Visual Deck"}
+                    </Badge>
+                    <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
+                      {lang === "ar"
+                        ? "معرض التصاميم والهويات والمطبوعات"
+                        : "Visual, Branding & Print Showcase"}
+                    </h2>
+                  </div>
+                  <span className="text-xs font-mono text-[var(--text-muted)]">
+                    {lang === "ar"
+                      ? "انقر على أي شريحة للتكبير بملء الشاشة"
+                      : "Click any slide for fullscreen lightbox"}
+                  </span>
+                </div>
+                <VisualDeckCarousel
+                  items={visualShowcaseItems}
+                  onOpenLightbox={openVisualLightbox}
+                />
+              </section>
+            )
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 mb-16">
+            {filteredItems.map((item, index) =>
+              isVisualFilterActive || isPrimaryVisualItem(item) ? (
+                <VisualProjectCard
+                  key={item.slug}
+                  item={item}
+                  onOpenLightbox={openVisualLightbox}
+                />
+              ) : (
+            <SpotlightCard
               key={item.slug}
-              className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden hover:border-[#C6A66B]/50 transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-xl"
+              className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden flex flex-col justify-between shadow-[var(--card-shadow)]"
             >
               <div>
                 {/* Image Cover Box */}
@@ -204,11 +338,11 @@ export default function PortfolioPage() {
 
                   {/* Top Badges */}
                   <div className="absolute top-3 start-3 flex items-center gap-1.5 z-10">
-                    <span className="px-2 py-0.5 rounded bg-black/75 backdrop-blur-md text-[10px] font-mono text-[#C6A66B] border border-[#C6A66B]/30 font-bold">
+                    <span className="px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-[#C6A66B] border border-[#C6A66B]/30 font-bold">
                       {item.number}
                     </span>
                     {item.isConcept === true && (
-                      <span className="px-2 py-0.5 rounded bg-amber-500/20 backdrop-blur-md text-[10px] font-bold text-amber-300 border border-amber-500/30">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#111111]/90 text-[10px] font-bold text-[#D8BC84] border border-[#C6A66B]/40 shadow-sm">
                         {lang === "ar" ? "عمل تجريبي (Concept)" : "Concept"}
                       </span>
                     )}
@@ -217,7 +351,7 @@ export default function PortfolioPage() {
                   {/* Quick Expand Button */}
                   <button
                     onClick={(e) => openPreview(index, e)}
-                    className="absolute bottom-3 end-3 p-2 rounded-xl bg-black/60 backdrop-blur-md text-white/80 hover:text-white hover:bg-black/90 transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
+                    className="absolute bottom-3 end-3 p-2 rounded-xl bg-black/75 text-white/80 hover:text-white hover:bg-black/90 transition-opacity opacity-0 group-hover:opacity-100 cursor-pointer"
                     title={lang === "ar" ? "معاينة سريعة" : "Quick Preview"}
                   >
                     <Maximize2 className="w-4 h-4" />
@@ -283,9 +417,11 @@ export default function PortfolioPage() {
                   {lang === "ar" ? "طلب عمل مماثل" : "Request"}
                 </Button>
               </div>
-            </article>
-          ))}
-        </div>
+            </SpotlightCard>
+              )
+            )}
+          </div>
+        </>
         )}
 
         {/* Bottom CTA Box */}
@@ -309,11 +445,14 @@ export default function PortfolioPage() {
 
       {/* Lightbox Component */}
       <Lightbox
-        items={lightboxItems}
+        items={customLightboxSlides || lightboxItems}
         isOpen={lightboxOpen}
         currentIndex={currentLightboxIndex}
         onIndexChange={setCurrentLightboxIndex}
-        onClose={() => setLightboxOpen(false)}
+        onClose={() => {
+          setLightboxOpen(false);
+          setCustomLightboxSlides(null);
+        }}
       />
     </div>
   );

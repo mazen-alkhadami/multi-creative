@@ -17,3 +17,7 @@ export * from "./QuoteBuilder";
 export * from "./PrintConfigurator";
 export * from "./FloatingWhatsAppButton";
 export * from "./SocialIcons";
+export * from "./Reveal";
+export * from "./SpotlightCard";
+export * from "./VisualPortfolioSlider";
+export * from "./Magnetic";

@@ -49,7 +49,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)] transition-colors duration-300">
+    <footer className="relative z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 text-[var(--text-secondary)] transition-colors duration-300">
       <Container className="py-14 md:py-18">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand & Statement Column */}
@@ -74,27 +74,27 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="w-9 h-9 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/50 transition-all flex items-center justify-center group"
+                className="w-9 h-9 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/55 hover:bg-[var(--accent-gold-subtle)] hover:scale-105 active:scale-95 transition-all duration-200 ease-out flex items-center justify-center group"
               >
-                <InstagramIcon className="w-4 h-4 transition-transform group-hover:scale-110" />
+                <InstagramIcon className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
               </a>
               <a
                 href={CONTACT_CONFIG.socials.linkedin.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="w-9 h-9 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/50 transition-all flex items-center justify-center group"
+                className="w-9 h-9 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/55 hover:bg-[var(--accent-gold-subtle)] hover:scale-105 active:scale-95 transition-all duration-200 ease-out flex items-center justify-center group"
               >
-                <LinkedinIcon className="w-4 h-4 transition-transform group-hover:scale-110" />
+                <LinkedinIcon className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
               </a>
               <a
                 href={CONTACT_CONFIG.socials.github.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
-                className="w-9 h-9 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/50 transition-all flex items-center justify-center group"
+                className="w-9 h-9 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[#C6A66B] hover:border-[#C6A66B]/55 hover:bg-[var(--accent-gold-subtle)] hover:scale-105 active:scale-95 transition-all duration-200 ease-out flex items-center justify-center group"
               >
-                <GithubIcon className="w-4 h-4 transition-transform group-hover:scale-110" />
+                <GithubIcon className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
               </a>
               <a
                 href={CONTACT_CONFIG.phone.whatsappUrl}

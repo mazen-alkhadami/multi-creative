@@ -4,6 +4,7 @@ import React, { useState, useMemo } from "react";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { faqData, faqCategories, FaqItem } from "@/data/faqData";
 import { useLanguage } from "@/hooks";
 import { Search, ChevronDown, HelpCircle, ArrowUpRight } from "lucide-react";
@@ -85,7 +86,7 @@ export default function FaqPage() {
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
                     className={cn(
-                      "px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 border",
+                      "px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-[background-color,color,border-color,transform] duration-200 border active:scale-[0.97] cursor-pointer",
                       isActive
                         ? "bg-[#C6A66B] text-black border-[#C6A66B] font-semibold shadow-sm"
                         : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[#C6A66B]/40"
@@ -105,13 +106,13 @@ export default function FaqPage() {
             filteredFaqs.map((item: FaqItem) => {
               const isExpanded = expandedId === item.id;
               return (
-                <div
+                <SpotlightCard
                   key={item.id}
                   className={cn(
-                    "rounded-2xl border transition-all duration-200 overflow-hidden",
+                    "rounded-2xl border overflow-hidden",
                     isExpanded
                       ? "border-[#C6A66B]/50 bg-[var(--bg-surface-elevated)] shadow-sm"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#C6A66B]/30"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                   )}
                 >
                   <button
@@ -138,7 +139,7 @@ export default function FaqPage() {
                       {item.answer[lang]}
                     </div>
                   )}
-                </div>
+                </SpotlightCard>
               );
             })
           ) : (

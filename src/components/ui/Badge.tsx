@@ -31,7 +31,7 @@ export function Badge({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 rounded-full font-medium tracking-wide backdrop-blur-sm select-none",
+        "inline-flex items-center gap-2 rounded-full font-medium tracking-wide select-none",
         variantStyles,
         sizeStyles,
         className
